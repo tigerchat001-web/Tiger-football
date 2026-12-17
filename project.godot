@@ -170,3 +170,6 @@ p2_volley_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keyco
 p2_header_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":52)]}
 p2_pass_lofted_through={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":53)]}
 p2_jockey={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":54)]}
+
+[tiger_football]
+online/signaling_url=""
