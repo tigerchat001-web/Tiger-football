@@ -1,0 +1,95 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/network/online_network_test_match.gd" id="1_match"]
+[ext_resource type="Script" path="res://scripts/players/player_controller.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/ball/ball_body.gd" id="3_ball"]
+[ext_resource type="Script" path="res://scripts/network/online_room_match_bridge.gd" id="4_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/match_hud.tscn" id="5_hud"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_player"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="Sphere_ball"]
+radius = 0.22
+
+[sub_resource type="SphereMesh" id="SphereMesh_ball"]
+radius = 0.22
+height = 0.44
+
+[sub_resource type="BoxShape3D" id="Box_field"]
+size = Vector3(60, 0.5, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_field"]
+size = Vector3(60, 0.5, 40)
+
+[node name="OnlineNetworkTestMatch" type="Node3D"]
+script = ExtResource("1_match")
+
+[node name="Field" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+
+[node name="FieldMesh" type="MeshInstance3D" parent="Field"]
+mesh = SubResource("BoxMesh_field")
+
+[node name="FieldCollision" type="CollisionShape3D" parent="Field"]
+shape = SubResource("Box_field")
+
+[node name="HomePlayer" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1, 12)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HomePlayer"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Capsule_player")
+
+[node name="TemporaryCapsuleVisual" type="MeshInstance3D" parent="HomePlayer"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_player")
+
+[node name="AwayPlayer" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1, -12)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AwayPlayer"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Capsule_player")
+
+[node name="TemporaryCapsuleVisual" type="MeshInstance3D" parent="AwayPlayer"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_player")
+
+[node name="Ball" type="RigidBody3D" parent="."]
+position = Vector3(0, 0.5, 0)
+script = ExtResource("3_ball")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ball"]
+shape = SubResource("Sphere_ball")
+
+[node name="TemporarySphereVisual" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("SphereMesh_ball")
+
+[node name="RoomMatchBridge" type="Node" parent="."]
+script = ExtResource("4_bridge")
+
+[node name="MatchHUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="TestHUD" type="CanvasLayer" parent="."]
+
+[node name="ExitButton" type="Button" parent="TestHUD"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 180.0
+offset_bottom = 68.0
+text = "LEAVE TEST MATCH"
+
+[node name="Status" type="Label" parent="TestHUD"]
+offset_left = 200.0
+offset_top = 24.0
+offset_right = 850.0
+offset_bottom = 60.0
+text = "NETWORK TEST GREYBOX — NOT FINAL GAME ASSETS"
