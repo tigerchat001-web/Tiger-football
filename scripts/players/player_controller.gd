@@ -1,6 +1,9 @@
 extends CharacterBody3D
 class_name TigerPlayerController
 
+signal player_switch_requested
+signal pressure_requested
+
 ## Responsive player controller. Assign authored player visuals as a child scene.
 @export_range(1.0, 12.0, 0.1) var move_speed: float = 5.2
 @export_range(1.0, 2.5, 0.05) var sprint_multiplier: float = 1.45
@@ -69,6 +72,10 @@ func _physics_process(delta: float) -> void:
 		try_tackle_ball(true)
 	if Input.is_action_just_pressed("call_second_defender"):
 		call_second_defender()
+	if Input.is_action_just_pressed("switch_player"):
+		player_switch_requested.emit()
+	if Input.is_action_just_pressed("pressure"):
+		pressure_requested.emit()
 	if Input.is_action_just_pressed("kick"):
 		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP, &"power")
 	if Input.is_action_just_pressed("finesse_shot"):
@@ -173,7 +180,11 @@ func try_through_pass() -> bool:
 	var target := _find_best_teammate(true)
 	if target == null:
 		return false
-	var lead := target.global_position + target.velocity * 0.45 + facing_direction * through_pass_lead
+	var target_velocity := Vector3.ZERO
+	var velocity_value = target.get("velocity")
+	if velocity_value is Vector3:
+		target_velocity = velocity_value as Vector3
+	var lead := target.global_position + target_velocity * 0.45 + facing_direction * through_pass_lead
 	return try_pass_ball(lead - global_position, &"through")
 
 func try_cross_ball() -> bool:
