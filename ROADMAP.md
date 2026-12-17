@@ -57,7 +57,10 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Definition of done: AI can complete a full match without getting stuck, ignoring the ball, or abandoning basic team shape.
 
 ### M6 — Mobile controls and camera
-- Landscape touch controls with configurable virtual stick/buttons, pass/shoot/sprint/switch-player/tackle controls, contextual actions, and accessibility options.
+- Landscape multi-touch virtual pad with a left analogue stick and right-side action cluster, built as a reusable Godot Control scene.
+- eFootball-inspired actions: ground pass, driven pass, lofted pass, through pass, lofted through pass, cross, power/finesse/chip shots, sprint, standing/slide tackle, pressure, player-switch request, and call second defender.
+- Configurable virtual stick/button sizing, touch-safe layout, simultaneous multi-touch input, contextual actions, and accessibility options.
+- Connect player-switch and pressure request signals to a match-level selection/defensive AI coordinator; validate every action in real match scenes.
 - Broadcast, wide, tactical, and player-focused camera options with smooth transitions.
 - Definition of done: controls are responsive on a real Android device; UI safe areas and aspect ratios are checked on multiple screen sizes.
 
@@ -78,7 +81,7 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Test on low-memory Android hardware (including 4 GB RAM class devices) and a higher-spec reference device.
 - Definition of done: reproducible release APK/AAB, install/launch/match test evidence, performance report, and no blocking crashes.
 
-## Engineering and quality gates
+## Controls implementation status (in progress)\n- Implemented player APIs for ground, driven, lofted, through, and cross passes; teammate lead selection; and a second-defender call that assigns a defensive target to the nearest eligible teammate.\n- Added a reusable `scenes/ui/virtual_pad.tscn` with multi-touch analogue movement and eFootball-inspired action buttons. It feeds the shared InputMap.\n- The pad is not yet mounted into a complete match HUD; player-switch and pressure are request signals awaiting match-level AI/selection integration. One-two, manual pass aim/power, advanced skill moves, feints, shielding, volleys, headers, goalkeeper controls, and full defensive AI remain future work.\n\n## Engineering and quality gates
 1. Every feature is implemented on a branch and delivered through a PR.
 2. Every PR states what changed, how it was tested, and what remains unverified.
 3. Run Godot headless project validation and import checks when a Godot 4.8 runner is available.
@@ -116,6 +119,6 @@ docs/
 ## Immediate next actions
 1. Establish the asset catalog and asset provenance register.
 2. Replace the current technical greybox visuals with individually authored/imported pitch, goal, and stadium assets.
-3. Continue extending Godot 4.8 validation with gameplay regression tests and capture actual import/runtime evidence. Match lifecycle, possession, assisted teammate pass, power/finesse/chip shot, kick/reset, team-safe tackling, possession transfer, cooldown and player-ball range tests passed in CI run #71. Goalkeeper catch/parry tests passed in Godot 4.8.0 CI run #81.
+3. Extend the Godot 4.8 gameplay regression suite for pass variants, defensive commands, player switching, and the virtual PAD. Existing match lifecycle, possession, assisted pass, shot profiles, tackling, and goalkeeper save checks passed in CI runs #81/#85; rerun CI for the new touch/pass work.
 4. Build one fully rigged player prototype and a small animation set before scaling the roster; connect the tested controller to the authored player and ball scenes.
 5. Keep PR #1 draft until the scene is no longer misleadingly presented as production visuals and validation evidence is attached.
