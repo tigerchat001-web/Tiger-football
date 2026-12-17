@@ -154,3 +154,11 @@ docs/
 - Important: this is networking transport only. It is not yet connected to player/ball simulation or a match scene. No matchmaking, relay/NAT traversal, authentication, prediction/reconciliation, reconnect flow, Android two-device evidence, or playable online match is complete.
 
 - Added `TigerOnlineMatchBridge` and remote-input support in `TigerPlayerController`: the host applies the remote player's input and publishes player/ball snapshots; a complete match scene still needs to provide the bridge's references. Snapshot interpolation, authoritative goal/clock integration, matchmaking and two-device tests remain outstanding.
+
+## Room-based internet PvP (selected architecture)
+- User-selected direction: room codes over the internet, not a dedicated gameplay server.
+- Two Android phones discover each other through a temporary room/signaling service, then exchange gameplay directly over WebRTC peer-to-peer.
+- The room service only forwards offer/answer/ICE negotiation and manages room codes/expiry. STUN is used for NAT discovery; TURN is a packet relay fallback only, not a game simulation server.
+- The host phone runs the authoritative match simulation for the initial two-player mode. This is peer-hosted authority and is not cheat-proof against a malicious host.
+- Added scripts/network/room_code.gd to normalize/validate room codes (TGR-XXXXXX). Codes must be issued by a real signaling room service; local formatting does not create a room.
+- Remaining blockers: select/deploy a WSS signaling provider, implement WebRTC peer negotiation and room create/join UI, configure STUN/TURN, connect the peer bridge to the complete match scene, and validate two Android phones across separate internet connections. Do not label room matchmaking playable until those tests pass.
