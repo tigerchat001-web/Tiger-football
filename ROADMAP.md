@@ -162,3 +162,8 @@ docs/
 - The host phone runs the authoritative match simulation for the initial two-player mode. This is peer-hosted authority and is not cheat-proof against a malicious host.
 - Added scripts/network/room_code.gd to normalize/validate room codes (TGR-XXXXXX). Codes must be issued by a real signaling room service; local formatting does not create a room.
 - Remaining blockers: select/deploy a WSS signaling provider, implement WebRTC peer negotiation and room create/join UI, configure STUN/TURN, connect the peer bridge to the complete match scene, and validate two Android phones across separate internet connections. Do not label room matchmaking playable until those tests pass.
+## Online PvP native dependency — verification update (2026-12-17)
+- Official `godotengine/webrtc-native` source tag `1.2.2-stable` was built successfully by GitHub Actions for Android ARM64 and Linux x86_64 release targets in run #50118465422; output files were checked and artifacts uploaded.
+- The follow-up build workflow now compiles both debug and release targets and automatically installs the verified addon into the development branch. Its completion and install commit are still pending; the earlier successful release-only build is not proof of project integration.
+- Godot 4.8 CI run #387 passed project import, main scene, gameplay regressions, online transport tests, and signaling-service tests on commit `1b0f70ff63388eab8658c7069fed4c4bd716fcd3`.
+- The addon, Android export, public WSS deployment, ICE/TURN connectivity, and two-phone internet match remain release blockers until individually evidenced.
