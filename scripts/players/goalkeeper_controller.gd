@@ -118,9 +118,6 @@ func _physics_process(delta: float) -> void:
 	if ball_node is RigidBody3D:
 		_process_goalkeeper_positioning(delta, ball_node as RigidBody3D)
 
-func _physics_process(delta: float) -> void:
-	cooldown_remaining = maxf(0.0, cooldown_remaining - delta)
-
 ## Returns &"caught", &"parried", or &"missed".
 func try_save_ball(ball: RigidBody3D) -> StringName:
 	if cooldown_remaining > 0.0 or ball == null or not is_instance_valid(ball):
