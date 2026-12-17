@@ -4,6 +4,7 @@ class_name TigerPlayerController
 signal player_switch_requested
 signal pressure_requested
 signal skill_move_requested(skill_name: StringName)
+signal aerial_action_requested(action_name: StringName)
 
 ## Responsive player controller. Assign authored player visuals as a child scene.
 @export_range(1.0, 12.0, 0.1) var move_speed: float = 5.2
@@ -122,6 +123,10 @@ func _physics_process(delta: float) -> void:
 		try_shoot_ball(global_position + facing_direction * 18.0, &"finesse")
 	if Input.is_action_just_pressed("chip_shot"):
 		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP * 5.0, &"chip")
+	if Input.is_action_just_pressed("volley_shot"):
+		try_volley_shot(global_position + facing_direction * 18.0 + Vector3.UP * 0.2)
+	if Input.is_action_just_pressed("header_shot"):
+		try_header_shot(global_position + facing_direction * 18.0 + Vector3.UP * 0.8)
 	move_and_slide()
 	_update_owned_ball_offset(sprinting)
 
@@ -424,6 +429,30 @@ func try_shoot_ball(target_position: Vector3, shot_type: StringName = &"power", 
 			return false
 	return bool(ball.call("apply_kick_profile", direction.normalized(), power, lift, spin_axis, spin_strength))
 
+func try_volley_shot(target_position: Vector3) -> bool:
+	return _try_aerial_strike(target_position, &"volley", 0.9, 0.28, 0.22)
+
+func try_header_shot(target_position: Vector3) -> bool:
+	return _try_aerial_strike(target_position, &"header", 0.72, 0.18, 0.04)
+
+func _try_aerial_strike(target_position: Vector3, action_name: StringName, minimum_height: float, lift: float, spin: float) -> bool:
+	var ball := _get_ball()
+	if ball == null or not ball.has_method("apply_kick_profile"):
+		return false
+	if ball.global_position.y < global_position.y + minimum_height:
+		return false
+	if global_position.distance_to(ball.global_position) > kick_range * 1.5:
+		return false
+	var owner_value = ball.get("possession_owner")
+	if owner_value is Node3D and owner_value != self:
+		return false
+	var direction := target_position - ball.global_position
+	if direction.length_squared() < 0.001:
+		return false
+	var success := bool(ball.call("apply_kick_profile", direction.normalized(), shot_power * (0.9 if action_name == &"volley" else 0.72), lift, Vector3.UP, spin))
+	if success:
+		aerial_action_requested.emit(action_name)
+	return success
 func try_kick_ball() -> bool:
 	var ball := _get_ball()
 	if ball == null or not ball.has_method("apply_kick"):
