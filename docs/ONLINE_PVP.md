@@ -7,13 +7,15 @@ Two separate Android phones connect over Wi-Fi or the internet. The first device
 - `scripts/network/online_session.gd` provides host/join/leave lifecycle, connection signals, and a two-player session limit (host + one opponent).
 - Host peer ID 1 owns the authoritative match simulation. The remote phone sends only bounded movement intent, a 16-bit action bitmask, and a monotonically increasing input sequence.
 - The host rejects unknown peers, stale/replayed sequence numbers, excessive input frequency, and clamps movement magnitude/action bits.
-- The host can publish compact state snapshots to clients. The game-specific server simulation must construct these snapshots.
+- The host can publish compact state snapshots to clients.
+- `scripts/network/online_match_bridge.gd` connects an existing two-team player/ball setup: remote input is applied to the away player on the host, and the host periodically publishes player/ball state to clients.
+- `TigerPlayerController` now accepts validated network-intent movement and action bitmasks, including press/release edges for charged pass and shot controls.
 - The host assigns peer 1 to `team_home` and the joining peer to `team_away`.
 
 ## Not implemented — do not advertise as playable online PvP yet
 - No matchmaking, lobby code, invite flow, NAT traversal, relay, public dedicated server, accounts, ranked queue, or anti-cheat service.
-- No game-scene wiring yet: the match controller must consume `input_received`, apply inputs to server-owned player controllers, simulate ball/player physics only on the host, and call `publish_snapshot` with authoritative state.
-- Client-side interpolation, prediction/reconciliation, lag compensation, reconnect/resume, disconnect timeout, and secure session authentication remain outstanding.
+- The bridge is reusable but no complete match scene exists yet to assign its exported player/ball references. Goal detection, match clock, score and result still need host-only wiring.
+- Client-side interpolation, prediction/reconciliation, lag compensation, reconnect/resume, disconnect timeout, and secure session authentication remain outstanding. The current bridge applies snapshots directly and is not yet smooth under latency.
 - The default UDP port is 24560. Hosting over the public internet may require router/firewall UDP forwarding or a relay; same-Wi-Fi testing is the first validation target.
 - This code is a transport foundation, not proof that two phones can currently complete a match.
 
