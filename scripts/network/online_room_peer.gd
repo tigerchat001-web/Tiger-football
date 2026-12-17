@@ -94,6 +94,9 @@ func send_gameplay_packet(packet: Dictionary) -> Error:
 func get_room_code() -> String:
 	return _room_code
 
+func is_room_host() -> bool:
+	return _role == "host"
+
 func _valid_configuration() -> bool:
 	if signaling_url.strip_edges().is_empty():
 		status_changed.emit(&"error", "Set a WSS signaling endpoint before creating or joining rooms.")
