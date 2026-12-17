@@ -34,6 +34,7 @@ var _snapshot_elapsed := 0.0
 var _input_elapsed := 0.0
 var _snapshot_sequence := 0
 var _last_input_sequence := 0
+var _last_snapshot_sequence := 0
 var _last_input_time_ms := 0
 
 func _ready() -> void:
@@ -192,10 +193,15 @@ func _apply_snapshot(packet: Dictionary) -> void:
 		return
 	if typeof(packet.get("home_yaw")) not in [TYPE_INT, TYPE_FLOAT] or typeof(packet.get("away_yaw")) not in [TYPE_INT, TYPE_FLOAT]:
 		return
+	var home_yaw := float(packet.home_yaw)
+	var away_yaw := float(packet.away_yaw)
+	if not is_finite(home_yaw) or not is_finite(away_yaw):
+		return
+	_last_snapshot_sequence = snapshot_sequence
 	home_player.global_position = home_position
-	home_player.global_rotation.y = float(packet.home_yaw)
+	home_player.global_rotation.y = home_yaw
 	away_player.global_position = away_position
-	away_player.global_rotation.y = float(packet.away_yaw)
+	away_player.global_rotation.y = away_yaw
 	ball.global_position = ball_position
 	ball.global_rotation = ball_rotation
 	ball.linear_velocity = ball_velocity
