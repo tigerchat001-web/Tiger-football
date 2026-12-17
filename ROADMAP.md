@@ -67,7 +67,8 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 ### M7 — Game modes and progression
 - Exhibition/quick match, tournament, league/season, training, and local practice as staged deliverables.
 - Team selection, squad management, player attributes, formations, difficulty, match settings, rewards, and save data.
-- Online multiplayer is a separate later milestone requiring authoritative server design, anti-cheat, matchmaking, and network testing; do not label local play as online.
+- PvP is a first-class game mode: local two-human PvP has an initial controller foundation (`TigerPvPMatch`) with separate Player 1/Player 2 input profiles, opposing team groups, shared-ball ownership/tackling rules, and score/result signals. The second keyboard profile uses IJKL movement plus a separate action set; a mirrored Player 2 virtual-pad profile is available for a future split-screen/two-device UI layout.
+- Online PvP remains a distinct later milestone: authoritative server simulation, matchmaking/lobbies, latency compensation, reconnect handling, anti-cheat, player identity, and network security must be implemented and tested before advertising online matches. Local PvP must never be labelled online.
 - Definition of done: each released mode has complete menus, valid state transitions, save/load tests, and no mock-only buttons.
 
 ### M8 — UI, audio, and presentation
@@ -95,6 +96,14 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Goalkeeper positioning predicts the ball's lateral crossing of the goal line and smoothly tracks within the mouth; tracking can be disabled for scripted situations.
 - A fast shot moving toward goal can trigger `dive_requested(direction, intensity)`. The current controller performs a bounded lateral gameplay displacement during the dive window.
 - Existing catch/parry response remains separate. The dive event is an animation integration hook, not an authored dive animation; goalkeeper mesh, skeleton, animation clips, and in-match visual tests are not yet verified.
+
+
+## PvP implementation status (in progress)
+- Added `TigerPvPMatch` in `scripts/match/pvp_match.gd` to configure two human-controlled players on opposing team groups, share the match ball, record goals, and emit a winner/draw result.
+- `TigerPlayerController.input_profile` selects independent Player 1 or Player 2 actions. Player 2 uses `p2_*` InputMap actions so both players can control separate characters in a local keyboard test.
+- `TigerVirtualPad` accepts a Player 2 profile and mirrored layout. A proper touch-friendly two-player screen layout and device validation are still required; do not claim this is complete mobile PvP UI.
+- Current implementation is local PvP groundwork only. It is not online networking, matchmaking, or anti-cheat. Online PvP must use an authoritative server and is not yet implemented.
+- Goal detection is not yet connected to `TigerPvPMatch.record_goal`; match scene integration and automated PvP gameplay tests remain required.
 
 ## Engineering and quality gates
 1. Every feature is implemented on a branch and delivered through a PR.
