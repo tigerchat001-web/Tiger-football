@@ -37,6 +37,9 @@ func _process(_delta: float) -> void:
 		_socket.poll()
 		if _socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 			_socket_opened = true
+			if not _pending_message_sent and not _pending_first_message.is_empty():
+				_send_signal(_pending_first_message)
+				_pending_message_sent = true
 			while _socket.get_available_packet_count() > 0:
 				_handle_signaling_packet(_socket.get_packet())
 		elif _socket.get_ready_state() == WebSocketPeer.STATE_CLOSING:
@@ -111,6 +114,7 @@ func _connect_signaling(first_message: Dictionary) -> Error:
 	return OK
 
 var _pending_first_message: Dictionary = {}
+var _pending_message_sent := false
 
 func _reset_connection() -> void:
 	if _socket.get_ready_state() != WebSocketPeer.STATE_CLOSED:
@@ -125,6 +129,7 @@ func _reset_connection() -> void:
 	_socket_opened = false
 	_room_token = ""
 	_pending_first_message.clear()
+	_pending_message_sent = false
 
 func _handle_signaling_packet(bytes: PackedByteArray) -> void:
 	if bytes.size() > MAX_SIGNAL_PACKET_BYTES:
@@ -157,7 +162,13 @@ func _handle_signaling_packet(bytes: PackedByteArray) -> void:
 				_start_webrtc()
 		"offer":
 			_start_webrtc()
-			_rtc.set_remote_description("offer", str(message.get("sdp", "")))
+			var remote_result := _rtc.set_remote_description("offer", str(message.get("sdp", "")))
+			if remote_result == OK:
+				var answer_result := _rtc.create_answer()
+				if answer_result != OK:
+					status_changed.emit(&"error", "Could not create WebRTC answer (error %d)." % answer_result)
+			else:
+				status_changed.emit(&"error", "Could not apply WebRTC offer (error %d)." % remote_result)
 		"answer":
 			_rtc.set_remote_description("answer", str(message.get("sdp", "")))
 		"ice_candidate":
@@ -185,6 +196,7 @@ func _start_webrtc() -> void:
 		if _channel == null:
 			status_changed.emit(&"error", "Could not create WebRTC gameplay data channel.")
 			return
+		_channel.ready_state_changed.connect(_on_channel_state_changed)
 		_create_offer()
 
 func _create_offer() -> void:
