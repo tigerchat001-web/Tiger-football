@@ -2,6 +2,8 @@ extends SceneTree
 
 const OnlineSession = preload("res://scripts/network/online_session.gd")
 const PlayerController = preload("res://scripts/players/player_controller.gd")
+const RoomCode = preload("res://scripts/network/room_code.gd")
+const RoomPeer = preload("res://scripts/network/online_room_peer.gd")
 
 var failures: int = 0
 
@@ -17,6 +19,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _run_tests() -> void:
 	_test_input_sanitization()
+	_test_room_codes_and_peer_configuration()
 	_test_session_guardrails()
 	_test_network_player_input()
 	if failures == 0:
@@ -32,6 +35,18 @@ func _test_input_sanitization() -> void:
 	var clamped: Vector2 = OnlineSession.sanitize_movement(Vector2(3.0, 4.0))
 	_check(is_equal_approx(clamped.length(), 1.0), "oversized movement is normalized to unit length")
 	_check(OnlineSession.sanitize_movement(Vector2(NAN, 0.0)) == Vector2.ZERO, "non-finite movement is rejected")
+
+func _test_room_codes_and_peer_configuration() -> void:
+	_check(RoomCode.normalize("tgr-7k2p9m") == "TGR-7K2P9M", "room codes normalize case and separators")
+	_check(RoomCode.normalize("7K2P9M") == "TGR-7K2P9M", "compact room codes receive canonical prefix")
+	_check(RoomCode.normalize("TGR-000000").is_empty(), "ambiguous characters are rejected")
+	_check(RoomCode.normalize("TGR-7K2P9").is_empty(), "short room codes are rejected")
+	var room_peer := RoomPeer.new()
+	root.add_child(room_peer)
+	_check(room_peer.create_room() == ERR_UNCONFIGURED, "room creation refuses to run without a configured WSS endpoint")
+	_check(room_peer.join_room("not-a-room") == ERR_INVALID_PARAMETER, "invalid room code is rejected before network access")
+	_check(room_peer.join_room("TGR-7K2P9M") == ERR_UNCONFIGURED, "valid room code still requires a configured WSS endpoint")
+	room_peer.queue_free()
 
 func _test_network_player_input() -> void:
 	var player := PlayerController.new()
