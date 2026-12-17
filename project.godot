@@ -132,3 +132,7 @@ header_shot={
 "deadzone": 0.2,
 "events": []
 }
+pass_lofted_through={
+"deadzone": 0.2,
+"events": []
+}
