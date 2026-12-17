@@ -199,6 +199,16 @@ func _test_pass_variants_and_second_defender() -> void:
 	_check(ball.possession_owner == null, "through pass releases possession")
 	await physics_frame
 	_check(ball.linear_velocity.length() > 0.0, "through pass produces physical movement")
+	ball.stop_ball()
+	ball.global_position = Vector3(0.0, 0.0, -0.8)
+	_check(passer.try_control_ball(), "passer regains possession for one-two")
+	_check(passer.try_one_two_pass(), "one-two pass is sent to an eligible teammate")
+	_check(teammate.one_two_return_target == passer, "receiver stores the one-two return target")
+	ball.set_possession_owner(teammate)
+	_check(teammate.try_one_two_return_pass(), "receiver can return the one-two pass")
+	_check(ball.possession_owner == null, "one-two return releases the ball")
+	_check(passer.try_skill_move(&"body_feint"), "body feint skill action is accepted")
+	_check(not passer.try_skill_move(&"roulette"), "skill move cooldown prevents immediate chaining")
 
 	passer.team_group = &"team_home"
 	opponent.team_group = &"team_away"
