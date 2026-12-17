@@ -116,3 +116,11 @@ shield_ball={
 "deadzone": 0.2,
 "events": []
 }
+skill_stepover={
+"deadzone": 0.2,
+"events": []
+}
+skill_roulette={
+"deadzone": 0.2,
+"events": []
+}
