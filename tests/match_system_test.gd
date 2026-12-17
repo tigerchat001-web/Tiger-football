@@ -81,7 +81,7 @@ func _test_ball_and_player() -> void:
 	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
 	_check(player.try_control_ball(), "player gains possession inside control range")
 	_check(ball.is_possessed_by(player), "ball records its current possession owner")
-	_check(not player.try_pass_ball(Vector3.FORWARD) == false, "possessing player can make a pass")
+	_check(player.try_pass_ball(Vector3.FORWARD), "possessing player can make a pass")
 	_check(ball.possession_owner == null, "pass releases ball possession")
 	await physics_frame
 	_check(ball.linear_velocity.length() > 0.0, "pass produces physical ball movement")
