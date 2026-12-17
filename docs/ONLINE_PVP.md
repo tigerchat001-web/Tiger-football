@@ -59,3 +59,7 @@ The signaling service must never accept or broadcast gameplay authority such as 
 - A temporary `scenes/match/online_network_test_match.tscn` greybox now instantiates two player controllers, the ball body, virtual HUD, and `TigerOnlineRoomMatchBridge`. The main scene opens this test match on the WebRTC data-channel-ready signal and keeps the room peer alive outside the match scene. The capsule/sphere/box visuals are network-test placeholders only and do not satisfy the production asset requirements.
 - `TigerOnlineRoomMatchBridge.bind_match()` supports runtime binding to the persistent room peer and the match's player/ball nodes. Automated tests verify the test scene and binding path.
 - [Godot 4.8 + signaling validation run #338](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50113582602) passed, including main scene launch, match tests, room lobby navigation, test-match scene binding, and Node signaling tests.
+
+
+- The bridge now rejects duplicate, zero, and out-of-order host snapshots using a monotonic sequence guard, and rejects non-finite player rotations. The active greybox displays a connection-lost warning when its peer disconnects.
+- [Latest Godot 4.8 + signaling CI run #355](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50113999613) passed, including the additional snapshot ordering and connection-loss regression tests.
