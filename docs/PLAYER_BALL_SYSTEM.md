@@ -35,7 +35,7 @@ The pass and shot APIs require possession; players cannot remotely pass or shoot
 These are development keyboard bindings only. Android release still requires virtual touch controls, input remapping, and real-device testing.
 
 ## Automated checks
-The Godot 4.8 CI suite covers match lifecycle, ball kick validation, physical impulse, ball reset, possession acquisition, possession ownership, pass release and movement, assisted teammate selection, power/finesse/chip shot profiles, shot movement, team-safe tackles, possession stealing, tackle cooldown, and interaction range. All listed checks, including team-safe tackle possession transfer and cooldown, passed in [GitHub Actions run #71](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50070830642) on Godot 4.8.0.
+The Godot 4.8 CI suite covers match lifecycle, ball kick validation, physical impulse, ball reset, possession acquisition, possession ownership, pass release and movement, assisted teammate selection, power/finesse/chip shot profiles, shot movement, team-safe tackles, possession stealing, tackle cooldown, goalkeeper catches/parries, and interaction range. All listed checks, including team-safe tackle possession transfer and cooldown, passed in [GitHub Actions run #71](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50070830642) on Godot 4.8.0.
 
 Run locally:
 ```sh
@@ -43,6 +43,11 @@ godot --headless --path . --script res://tests/match_system_test.gd
 ```
 
 A passing headless test proves only the behaviours listed above. It does not prove visual quality, authored model completeness, animation, a full playable match, Android export, or device performance.
+
+## Goalkeeper save foundation
+File: `scripts/players/goalkeeper_controller.gd`
+
+Attach `TigerGoalkeeperController` to a `CharacterBody3D` with an authored goalkeeper scene. `try_save_ball(ball)` checks reach and whether the shot is moving toward the keeper. Slow reachable shots are caught and assigned to the keeper; high-speed shots are parried away using a reflected velocity and configurable restitution. A cooldown prevents repeated saves. This is a tested save-response component, not yet a complete goalkeeper AI, diving animation, goal-line positioning system, or goal detection integration.
 
 ## Still not implemented
 - Reviewed authored football mesh, player mesh, skeleton, skinning, and animation clips.
