@@ -58,6 +58,10 @@ function createSignalingServer(options = {}) {
     if (role === "host") {
       if (room.guest) send(room.guest, { type: "room_expired", message: "Room host disconnected." });
       rooms.delete(room.code);
+    } else if (room.host) {
+      // Keep a live match room while both peers are connected. Once the guest leaves,
+      // give the host a short window to invite a replacement before expiring the room.
+      room.expiresAt = now() + room.ttlSeconds * 1000;
     }
     if (peer._room === room) { peer._room = null; peer._role = null; }
   }
@@ -109,7 +113,7 @@ function createSignalingServer(options = {}) {
         try { code = createRoomCode(rooms); } catch { send(ws, { type: "error", message: "Could not allocate a room." }); return; }
         const ttl = Math.max(30, Math.min(120, Number(msg.ttl_seconds) || ttlDefault));
         const token = crypto.randomBytes(24).toString("base64url");
-        const room = { code, host: ws, guest: null, hostToken: token, guestToken: "", expiresAt: now() + ttl * 1000 };
+        const room = { code, host: ws, guest: null, hostToken: token, guestToken: "", ttlSeconds: ttl, expiresAt: now() + ttl * 1000 };
         ws._room = room; ws._role = "host"; rooms.set(code, room);
         send(ws, { type: "room_created", room_code: code, room_token: token, expires_in: ttl }); return;
       }
@@ -121,6 +125,8 @@ function createSignalingServer(options = {}) {
         if (room.guest) { send(ws, { type: "room_full", message: "Room already has two players." }); return; }
         const token = crypto.randomBytes(24).toString("base64url");
         room.guest = ws; room.guestToken = token; ws._room = room; ws._role = "guest";
+        // The matchmaking TTL is for an unjoined lobby, not the duration of a football match.
+        room.expiresAt = Number.MAX_SAFE_INTEGER;
         send(ws, { type: "room_joined", room_code: code, room_token: token, expires_in: Math.max(0, Math.floor((room.expiresAt - now()) / 1000)) });
         send(room.host, { type: "peer_joined" }); return;
       }
