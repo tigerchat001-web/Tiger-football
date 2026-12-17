@@ -8,7 +8,7 @@ signal leave_requested
 @onready var home_player: CharacterBody3D = $HomePlayer
 @onready var away_player: CharacterBody3D = $AwayPlayer
 @onready var ball: RigidBody3D = $Ball
-@onready var bridge: Node = $RoomMatchBridge
+@onready var bridge = $RoomMatchBridge
 @onready var exit_button: Button = $TestHUD/ExitButton
 @onready var status_label: Label = $TestHUD/Status
 
