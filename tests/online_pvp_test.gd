@@ -87,6 +87,8 @@ func _test_online_test_match_scene() -> void:
 	var room_peer := RoomPeer.new()
 	root.add_child(room_peer)
 	_check(match_scene.setup_online_room(room_peer), "online test match binds a room peer to player and ball nodes")
+	match_scene.show_connection_lost()
+	_check(str(match_scene.get_node("TestHUD/Status").text).contains("CONNECTION LOST"), "online test match shows a connection-lost message")
 	room_peer.queue_free()
 	match_scene.queue_free()
 
