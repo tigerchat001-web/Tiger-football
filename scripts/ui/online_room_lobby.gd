@@ -8,7 +8,7 @@ signal back_requested
 
 @export var signaling_endpoint := ""
 
-@onready var room_peer: TigerOnlineRoomPeer = $RoomPeer
+@onready var room_peer = $RoomPeer
 @onready var room_code_input: LineEdit = $Center/Panel/Margin/VBox/JoinRow/RoomCodeInput
 @onready var room_code_label: Label = $Center/Panel/Margin/VBox/RoomCodeValue
 @onready var status_label: Label = $Center/Panel/Margin/VBox/StatusLabel
