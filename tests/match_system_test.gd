@@ -202,6 +202,12 @@ func _test_pass_variants_and_second_defender() -> void:
 	_check(ball.linear_velocity.length() > 0.0, "through pass produces physical movement")
 	ball.stop_ball()
 	ball.global_position = Vector3(0.0, 0.0, -0.8)
+	_check(passer.try_control_ball(), "passer regains possession for lofted through pass")
+	_check(passer.try_through_pass(true), "lofted through pass is accepted")
+	await physics_frame
+	_check(ball.linear_velocity.y > 0.0, "lofted through pass lifts the ball")
+	ball.stop_ball()
+	ball.global_position = Vector3(0.0, 0.0, -0.8)
 	_check(passer.try_control_ball(), "passer regains possession for manual aim")
 	_check(passer.try_manual_pass(Vector3.RIGHT, &"ground", 1.0), "manual directional pass accepts charged power")
 	_check(ball.possession_owner == null, "manual pass releases possession")
