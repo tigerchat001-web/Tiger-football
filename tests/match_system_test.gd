@@ -230,6 +230,9 @@ func _test_pass_variants_and_second_defender() -> void:
 	_check(passer.try_control_ball(), "passer regains possession for one-two")
 	_check(passer.try_one_two_pass(), "one-two pass is sent to an eligible teammate")
 	_check(teammate.one_two_return_target == passer, "receiver stores the one-two return target")
+	teammate.can_control = false
+	_check(teammate.process_one_two_run_ai(0.1), "one-two receiver starts an off-ball forward run")
+	_check(teammate.velocity.z < 0.0, "one-two receiver accelerates into forward space")
 	ball.set_possession_owner(teammate)
 	_check(teammate.try_one_two_return_pass(), "receiver can return the one-two pass")
 	_check(ball.possession_owner == null, "one-two return releases the ball")
