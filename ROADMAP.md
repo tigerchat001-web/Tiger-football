@@ -1,0 +1,118 @@
+# TIGER FOOTBALL — Production Roadmap
+
+## Product direction
+Build a realistic, 3D, eFootball-inspired football game for Android in landscape orientation, using **Godot 4.8** as the game engine. This is an original project: do not copy eFootball branding, proprietary assets, team marks, player likenesses, UI, or copyrighted audio.
+
+## Non-negotiable asset rule
+- No procedural 3D model generation for production visuals.
+- Do not present primitive meshes, boxes, capsules, or generated geometry as finished player, stadium, vehicle, equipment, or environment models.
+- Production visual assets must be individually authored 3D mesh assets (prefer GLB/glTF) or carefully assembled scenes built from authored meshes. Import and configure them in Godot.
+- Godot is the runtime, scene, material, animation, physics, UI, and integration environment. Its primitive meshes remain acceptable for collision shapes, physics helpers, greyboxing, and temporary tests only.
+- Complex mesh authoring may require a dedicated mesh-authoring application; this does not change Godot 4.8 as the game engine. Never silently substitute primitive/procedural models for authored assets.
+
+## Current verified baseline
+- Repository: `tigerchat001-web/Tiger-football`
+- Main branch contains the initial README.
+- Foundation work is on `development/godot-4.8-foundation`, proposed in Draft PR #1.
+- The current foundation scene is a technical greybox, not a production-ready football pitch or asset set.
+- Godot editor/runtime validation and Android export have **not** yet been evidenced. Do not claim the game runs or that export works until logs/artifacts prove it.
+
+## Milestones
+
+### M0 — Project governance and reproducible baseline
+- Keep `main` as the production branch; work on feature branches and reviewable PRs.
+- Pin the required Godot version to 4.8 and document the exact export template version.
+- Add project structure, naming conventions, import settings, asset manifest, license register, and CI validation.
+- Definition of done: clean checkout opens in Godot 4.8; project parses; CI records engine version and validation output; no unverified success claims.
+
+### M1 — Football field and stadium environment
+- Replace the greybox pitch with authored, correctly scaled pitch geometry and high-quality PBR surfaces.
+- Add line markings, goals, nets, corner flags, benches, tunnel, stadium stands, roof, floodlights, scoreboards, advertising boards with original placeholder-free artwork, and crowd sections.
+- Build day/night lighting presets and atmosphere.
+- Definition of done: each required asset is present, individually identifiable, correctly scaled, has materials, and is visually inspected in Godot. No primitive placeholder counted as final.
+
+### M2 — Player and equipment asset pipeline
+- Create distinct authored player body meshes with a consistent rig standard; support varied heights/builds and skin/material variation without stereotyping.
+- Create separate goalkeeper and referee assets, home/away/alternate kit sets, shorts, socks, boots, gloves, and accessories.
+- Create a regulation-style football asset with authored surface detail.
+- Establish skeleton, retargeting, animation naming, texture resolution, LOD, and mobile memory budgets.
+- Definition of done: sample players import with correct skeleton/materials, no missing textures, correct scale/orientation, and tested animation playback.
+
+### M3 — Animation library
+- Required clips: idle, walk, jog, sprint, accelerate, decelerate, turn, stop, pass, short pass, long pass, through pass, cross, shoot, finesse shot, volley, header, tackle, slide tackle, intercept, block, jump, land, celebrate, goalkeeper ready, dive left/right, catch, parry, throw, kick, referee signals, substitutions.
+- Use authored motion-capture or hand-authored animation assets; do not fake full-body animation by moving primitive parts.
+- Definition of done: clips are mapped to the project skeleton, blend smoothly, and are tested in gameplay at mobile frame budgets.
+
+### M4 — Match simulation
+- Ball movement, spin, bounce, friction, player-ball contact, passing, shooting, goalkeeper interactions, goals, throw-ins, corners, free kicks, penalties, fouls, offside rules, match clock, stoppage time, and match results.
+- Player movement, stamina, acceleration, turning, collision avoidance, and responsive controls.
+- Definition of done: repeatable automated match scenarios and human-playable test matches produce correct outcomes.
+
+### M5 — Team AI and tactics
+- Team formations, roles, attacking/defensive shape, pressing, marking, support runs, passing options, goalkeeper decision-making, substitutions, and difficulty levels.
+- Tactics: formation selection, mentality, width, defensive line, pressing intensity, set pieces, and player instructions.
+- Definition of done: AI can complete a full match without getting stuck, ignoring the ball, or abandoning basic team shape.
+
+### M6 — Mobile controls and camera
+- Landscape touch controls with configurable virtual stick/buttons, pass/shoot/sprint/switch-player/tackle controls, contextual actions, and accessibility options.
+- Broadcast, wide, tactical, and player-focused camera options with smooth transitions.
+- Definition of done: controls are responsive on a real Android device; UI safe areas and aspect ratios are checked on multiple screen sizes.
+
+### M7 — Game modes and progression
+- Exhibition/quick match, tournament, league/season, training, and local practice as staged deliverables.
+- Team selection, squad management, player attributes, formations, difficulty, match settings, rewards, and save data.
+- Online multiplayer is a separate later milestone requiring authoritative server design, anti-cheat, matchmaking, and network testing; do not label local play as online.
+- Definition of done: each released mode has complete menus, valid state transitions, save/load tests, and no mock-only buttons.
+
+### M8 — UI, audio, and presentation
+- Original title screen, navigation, team selection, tactics, pause, settings, HUD, replay controls, results, and loading screens.
+- Original or properly licensed crowd ambience, whistle, kick, net, UI, and music audio.
+- Definition of done: every visible control performs its named action; all third-party assets have recorded licenses and attribution obligations.
+
+### M9 — Android performance and release
+- Landscape Android export, touch testing, thermal/memory profiling, loading-time profiling, crash handling, graphics settings, and scalable quality presets.
+- Use LODs, texture compression, occlusion/frustum culling, batching, efficient crowd representation, and sensible texture budgets.
+- Test on low-memory Android hardware (including 4 GB RAM class devices) and a higher-spec reference device.
+- Definition of done: reproducible release APK/AAB, install/launch/match test evidence, performance report, and no blocking crashes.
+
+## Engineering and quality gates
+1. Every feature is implemented on a branch and delivered through a PR.
+2. Every PR states what changed, how it was tested, and what remains unverified.
+3. Run Godot headless project validation and import checks when a Godot 4.8 runner is available.
+4. Run gameplay tests and capture screenshots/video from the actual project; screenshots must not be fabricated.
+5. Run Android export only with matching Godot 4.8 export templates and required Android SDK/JDK setup.
+6. Keep asset provenance: source URL/provider, creator, license, attribution, download date, and file checksum.
+7. Reject missing, corrupt, incorrectly scaled, unrigged, or visually incorrect assets.
+8. Never merge a PR solely because its documentation says tests passed. Require CI logs or artifacts.
+
+## Suggested repository layout
+```
+assets/
+  environment/
+  stadium/
+  players/
+  kits/
+  equipment/
+  animations/
+  audio/
+  ui/
+scenes/
+  stadium/
+  players/
+  match/
+  menus/
+scripts/
+  match/
+  players/
+  ai/
+  ui/
+tests/
+docs/
+```
+
+## Immediate next actions
+1. Establish the asset catalog and asset provenance register.
+2. Replace the current technical greybox visuals with individually authored/imported pitch, goal, and stadium assets.
+3. Add a Godot 4.8 validation workflow and capture actual import/runtime evidence.
+4. Build one fully rigged player prototype and a small animation set before scaling the roster.
+5. Keep PR #1 draft until the scene is no longer misleadingly presented as production visuals and validation evidence is attached.
