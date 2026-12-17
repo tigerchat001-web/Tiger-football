@@ -18,7 +18,9 @@ Attach `TigerPlayerController` to a `CharacterBody3D` with an authored player ch
 
 Ball actions:
 - `try_control_ball()`: acquire possession only inside `control_range`.
-- `try_pass_ball(direction, pass_type)`: release a possessed ball using `ground`, `driven`, `lofted`, `through`, `lofted_through`, or `cross` profiles.
+- `try_pass_ball(direction, pass_type, power_scale)`: release a possessed ball using `ground`, `driven`, `lofted`, `through`, `lofted_through`, or `cross` profiles, with a controllable power multiplier.
+- `try_manual_pass(direction, pass_type, charge_ratio)`: send the ball in a caller-selected aim direction with charge-scaled power.
+- Holding Pass or Shoot on the PAD charges power; releasing triggers the action. Assisted ground passing uses the selected teammate direction, while the manual pass API accepts an explicit direction.
 - `try_pass_to_best_teammate()`: choose a forward teammate using distance and facing alignment.
 - `try_through_pass()`: lead a forward teammate using their current velocity and the configured lead distance.
 - `try_cross_ball()`: loft a cross toward a forward teammate or into the forward channel.
