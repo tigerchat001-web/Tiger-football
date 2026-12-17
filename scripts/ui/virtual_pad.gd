@@ -8,14 +8,14 @@ class_name TigerVirtualPad
 @export_range(0.1, 1.0, 0.05) var stick_deadzone: float = 0.18
 
 const BUTTONS := [
-	{"id": "shoot", "action": "kick", "label": "SHOOT", "p": Vector2(0.91, 0.72)},
-	{"id": "pass", "action": "pass_ball", "label": "PASS", "p": Vector2(0.78, 0.83)},
-	{"id": "through", "action": "pass_through", "label": "THRU", "p": Vector2(0.91, 0.91)},
-	{"id": "cross", "action": "cross_ball", "label": "CROSS", "p": Vector2(0.68, 0.94)},
-	{"id": "sprint", "action": "sprint", "label": "DASH", "p": Vector2(0.56, 0.78)},
+	{"id": "shoot", "action": "kick", "label": "SHOOT", "p": Vector2(0.91, 0.72), "scale": 1.3},
+	{"id": "pass", "action": "pass_ball", "label": "PASS", "p": Vector2(0.78, 0.83), "scale": 1.15},
+	{"id": "through", "action": "pass_through", "label": "THRU", "p": Vector2(0.91, 0.91), "scale": 1.1},
+	{"id": "cross", "action": "cross_ball", "label": "CROSS", "p": Vector2(0.68, 0.94), "scale": 1.05},
+	{"id": "sprint", "action": "sprint", "label": "DASH", "p": Vector2(0.56, 0.78), "scale": 1.05},
 	{"id": "switch", "action": "switch_player", "label": "SWITCH", "p": Vector2(0.72, 0.65)},
 	{"id": "pressure", "action": "pressure", "label": "PRESS", "p": Vector2(0.84, 0.52)},
-	{"id": "tackle", "action": "tackle", "label": "TACKLE", "p": Vector2(0.95, 0.48)},
+	{"id": "tackle", "action": "tackle", "label": "TACKLE", "p": Vector2(0.95, 0.48), "scale": 1.05},
 	{"id": "second", "action": "call_second_defender", "label": "2ND", "p": Vector2(0.64, 0.53)},
 	{"id": "one_two", "action": "one_two", "label": "1-2", "p": Vector2(0.55, 0.94)},
 	{"id": "feint", "action": "skill_feint", "label": "FEINT", "p": Vector2(0.55, 0.58)},
@@ -143,9 +143,10 @@ func _set_move_actions(value: Vector2) -> void:
 		Input.action_press(&"move_back", value.y)
 
 func _button_at(point: Vector2) -> Dictionary:
-	var radius := minf(size.x, size.y) * button_radius_ratio
+	var base_radius := minf(size.x, size.y) * button_radius_ratio
 	for button in BUTTONS:
 		var center: Vector2 = Vector2(button.p.x * size.x, button.p.y * size.y)
+		var radius := base_radius * float(button.get("scale", 0.85))
 		if point.distance_to(center) <= radius * 1.35:
 			return button
 	return {}
@@ -158,9 +159,10 @@ func _draw() -> void:
 	draw_circle(stick_center + _stick_vector * stick_radius * 0.62, stick_radius * 0.36, Color(0.78, 0.88, 0.92, 0.55))
 	var font := ThemeDB.fallback_font
 	var font_size := maxi(12, int(minf(size.x, size.y) * 0.022))
-	var radius := minf(size.x, size.y) * button_radius_ratio
+	var base_radius := minf(size.x, size.y) * button_radius_ratio
 	for button in BUTTONS:
 		var center: Vector2 = Vector2(button.p.x * size.x, button.p.y * size.y)
+		var radius := base_radius * float(button.get("scale", 0.85))
 		var pressed := _button_touches.values().has(StringName(button.action))
 		var fill := Color(0.08, 0.13, 0.17, 0.72) if not pressed else Color(0.20, 0.55, 0.70, 0.9)
 		draw_circle(center, radius, fill)
