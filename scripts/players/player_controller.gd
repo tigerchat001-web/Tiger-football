@@ -60,7 +60,8 @@ func _physics_process(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var move_direction := _get_camera_relative_direction(input_vector)
 	var sprinting := Input.is_action_pressed("sprint")
-	var target_speed := move_speed * (sprint_multiplier if sprinting else 1.0)
+	var shielding := _is_shielding_ball()
+	var target_speed := move_speed * (sprint_multiplier if sprinting else 1.0) * (0.58 if shielding else 1.0)
 	var target_velocity := move_direction * target_speed
 	var rate := acceleration if move_direction.length_squared() > 0.001 else braking
 	velocity.x = move_toward(velocity.x, target_velocity.x, rate * delta)
@@ -123,11 +124,18 @@ func _get_ball() -> Node:
 		return null
 	return controlled_ball
 
+func _is_shielding_ball() -> bool:
+	var ball := _get_ball()
+	return ball != null and ball.has_method("is_possessed_by") and bool(ball.call("is_possessed_by", self)) and Input.is_action_pressed("shield_ball")
+
 func _update_owned_ball_offset(sprinting: bool) -> void:
 	var ball := _get_ball()
 	if ball == null or not ball.has_method("is_possessed_by") or not bool(ball.call("is_possessed_by", self)):
 		return
 	if ball.has_method("set_possession_offset"):
+		if _is_shielding_ball():
+			ball.call("set_possession_offset", Vector3(0.48, 0.18, -0.28))
+			return
 		var speed_ratio := clampf(Vector2(velocity.x, velocity.z).length() / (move_speed * sprint_multiplier), 0.0, 1.0)
 		var forward_distance := lerpf(0.92, 1.38, speed_ratio) + (0.16 if sprinting else 0.0)
 		ball.call("set_possession_offset", Vector3(0.0, 0.22, -forward_distance))
