@@ -5,6 +5,7 @@ const PlayerController = preload("res://scripts/players/player_controller.gd")
 const RoomCode = preload("res://scripts/network/room_code.gd")
 const RoomPeer = preload("res://scripts/network/online_room_peer.gd")
 const RoomLobbyScene = preload("res://scenes/ui/online_room_lobby.tscn")
+const RoomMatchBridge = preload("res://scripts/network/online_room_match_bridge.gd")
 
 var failures: int = 0
 
@@ -22,6 +23,7 @@ func _run_tests() -> void:
 	_test_input_sanitization()
 	_test_room_codes_and_peer_configuration()
 	_test_room_lobby_scene()
+	_test_room_match_packet_validation()
 	_test_session_guardrails()
 	_test_network_player_input()
 	if failures == 0:
@@ -57,6 +59,14 @@ func _test_room_lobby_scene() -> void:
 	_check(lobby.get_node_or_null("Center/Panel/Margin/VBox/CreateRoomButton") != null, "online room lobby exposes create-room action")
 	_check(lobby.get_node_or_null("Center/Panel/Margin/VBox/JoinRow/JoinRoomButton") != null, "online room lobby exposes join-room action")
 	lobby.queue_free()
+
+func _test_room_match_packet_validation() -> void:
+	var valid := RoomMatchBridge.decode_input_packet({"kind": "input", "sequence": 1, "movement": [3.0, 4.0], "buttons": 2})
+	_check(not valid.is_empty(), "room match bridge accepts a valid input packet")
+	_check(is_equal_approx(valid.movement.length(), 1.0), "room match bridge clamps remote movement to unit length")
+	_check(RoomMatchBridge.decode_input_packet({"kind": "goal", "sequence": 2, "movement": [0.0, 0.0], "buttons": 0}).is_empty(), "room match bridge rejects gameplay authority messages")
+	_check(RoomMatchBridge.decode_input_packet({"kind": "input", "sequence": 0, "movement": [0.0, 0.0], "buttons": 0}).is_empty(), "room match bridge rejects invalid sequence numbers")
+	_check(RoomMatchBridge.decode_input_packet({"kind": "input", "sequence": 3, "movement": [NAN, 0.0], "buttons": 0}).is_empty(), "room match bridge rejects non-finite movement")
 
 func _test_network_player_input() -> void:
 	var player := PlayerController.new()
