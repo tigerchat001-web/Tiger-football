@@ -169,7 +169,7 @@ func _handle_signaling_packet(bytes: PackedByteArray) -> void:
 			_start_webrtc()
 			var remote_result := _rtc.set_remote_description("offer", str(message.get("sdp", "")))
 			if remote_result == OK:
-				var answer_result := _rtc.create_answer()
+				var answer_result: int = _rtc.create_answer()
 				if answer_result != OK:
 					status_changed.emit(&"error", "Could not create WebRTC answer (error %d)." % answer_result)
 			else:
