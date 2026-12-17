@@ -47,7 +47,6 @@ func _assign_human_player(player: TigerPlayerController, team: StringName, profi
 	player.teammate_group = team
 	player.input_profile = profile
 	player.add_to_group(team)
-	player.add_to_group(team)
 
 func record_goal(scoring_team: StringName) -> bool:
 	if not is_configured or is_finished:
