@@ -178,6 +178,7 @@ func _test_pass_variants_and_second_defender() -> void:
 	root.add_child(teammate)
 	root.add_child(opponent)
 	passer.controlled_ball = ball
+	teammate.controlled_ball = ball
 	passer.facing_direction = Vector3.FORWARD
 	teammate.global_position = Vector3(0.0, 0.0, -9.0)
 	teammate.add_to_group(passer.teammate_group)
