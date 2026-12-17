@@ -39,8 +39,16 @@ func start_match() -> void:
 func set_paused(value: bool) -> void:
 	if not is_running or is_finished:
 		return
+	# The first-half break can only be exited through begin_second_half().
+	if not value and _half_time_reached and period == 1:
+		return
+	if is_paused == value:
+		return
 	is_paused = value
 	match_paused.emit(is_paused)
+
+func is_at_half_time() -> bool:
+	return _half_time_reached and period == 1 and is_paused
 
 func register_goal(team: StringName) -> void:
 	if not is_running or is_paused or is_finished:
@@ -56,17 +64,18 @@ func register_goal(team: StringName) -> void:
 	score_changed.emit(home_score, away_score)
 
 func begin_second_half() -> void:
-	if not is_running or not _half_time_reached or period != 1:
+	if not is_running or not is_at_half_time():
 		return
 	period = 2
 	_half_time_reached = false
 	is_paused = false
+	match_paused.emit(false)
 	match_time_changed.emit(elapsed_seconds, period)
 
 func _process(delta: float) -> void:
 	if not is_running or is_paused or is_finished:
 		return
-	elapsed_seconds += delta
+	elapsed_seconds += maxf(delta, 0.0)
 	match_time_changed.emit(elapsed_seconds, period)
 	if period == 1 and elapsed_seconds >= half_duration_seconds:
 		_half_time_reached = true
