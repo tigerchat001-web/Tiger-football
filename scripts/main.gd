@@ -8,13 +8,13 @@ extends Node3D
 @export var match_ball_scene: PackedScene
 
 @onready var main_menu: Control = $MainMenuLayer/MainMenu
-@onready var online_lobby: Control = $MainMenuLayer/OnlineRoomLobby
+@onready var online_lobby = $MainMenuLayer/OnlineRoomLobby
 @onready var online_button: Button = $MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox/OnlineButton
 @onready var exit_button: Button = $MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox/ExitButton
 @onready var menu_status: Label = $MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox/MenuStatus
 
 const ONLINE_TEST_MATCH_SCENE := preload("res://scenes/match/online_network_test_match.tscn")
-var active_online_match: Node3D
+var active_online_match
 
 func _ready() -> void:
 	_setup_environment()
