@@ -81,3 +81,6 @@ Because the release ZIP download returned HTTP 404 in the project runner, the re
 Build workflow: https://github.com/tigerchat001-web/Tiger-football/actions/workflows/webrtc-native-build.yml
 
 This workflow is a build pipeline only. Its existence does not mean the native library has built, been installed in this game, loaded by Godot, or passed Android export. The artifact must be downloaded, inspected, installed into the ignored `addons/webrtc_native/` folder, and validated by a Godot 4.8 runtime and Android ARM64 export before this dependency can be marked complete.
+
+
+- [Godot 4.8 PR validation run #380](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50118093953) passed on the commit that introduced the reproducible source-build workflow. It confirms the game project, match tests, room transport tests, and Node signaling tests remain green; it does not build or load the native extension.
