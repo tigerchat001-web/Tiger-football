@@ -233,6 +233,7 @@ func _test_pass_variants_and_second_defender() -> void:
 	ball.set_possession_owner(teammate)
 	_check(teammate.try_one_two_return_pass(), "receiver can return the one-two pass")
 	_check(ball.possession_owner == null, "one-two return releases the ball")
+	ball.set_possession_owner(passer)
 	_check(passer.try_skill_move(&"body_feint"), "body feint skill action is accepted")
 	_check(not passer.try_skill_move(&"roulette"), "skill move cooldown prevents immediate chaining")
 	passer.skill_move_cooldown_remaining = 0.0
