@@ -15,7 +15,8 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Main branch contains the initial README.
 - Foundation work is on `development/godot-4.8-foundation`, proposed in Draft PR #1.
 - The current foundation scene is a technical greybox, not a production-ready football pitch or asset set.
-- Godot editor/runtime validation and Android export have **not** yet been evidenced. Do not claim the game runs or that export works until logs/artifacts prove it.
+- Godot 4.8 project import, main-scene headless launch, and match lifecycle regression tests passed in GitHub Actions for commit `9f8d2cb9e4fce450af4c335a6c629d3252b64052`.
+- This does not prove a playable 3D match, production asset quality, Android export, or device performance. Those remain unverified.
 
 ## Milestones
 
@@ -113,6 +114,6 @@ docs/
 ## Immediate next actions
 1. Establish the asset catalog and asset provenance register.
 2. Replace the current technical greybox visuals with individually authored/imported pitch, goal, and stadium assets.
-3. Add a Godot 4.8 validation workflow and capture actual import/runtime evidence.
+3. Extend Godot 4.8 validation with gameplay regression tests and capture actual import/runtime evidence. Initial match-state regression tests now pass in CI.
 4. Build one fully rigged player prototype and a small animation set before scaling the roster.
 5. Keep PR #1 draft until the scene is no longer misleadingly presented as production visuals and validation evidence is attached.
