@@ -198,26 +198,27 @@ func try_pass_ball(direction: Vector3 = Vector3.ZERO, pass_type: StringName = &"
 	var pass_direction := direction if direction.length_squared() > 0.001 else facing_direction
 	if pass_direction.length_squared() < 0.001:
 		return false
-	var power := minf(1.0, pass_power * clampf(power_scale, 0.25, 1.75))
+	var charge_multiplier := clampf(power_scale, 0.25, 1.75)
+	var power := minf(1.0, pass_power * charge_multiplier)
 	var lift := 0.0
 	var spin := 0.08
 	match pass_type:
 		&"ground":
 			pass
 		&"driven":
-			power = minf(1.0, pass_power * 1.35)
+			power = minf(1.0, pass_power * 1.35 * charge_multiplier)
 			lift = 0.02
 		&"lofted":
-			power = pass_power * 0.92
+			power = pass_power * 0.92 * charge_multiplier
 			lift = 1.05
 		&"through":
-			power = pass_power * 1.12
+			power = pass_power * 1.12 * charge_multiplier
 			lift = 0.08
 		&"lofted_through":
-			power = pass_power
+			power = pass_power * charge_multiplier
 			lift = 0.9
 		&"cross":
-			power = pass_power * 1.18
+			power = pass_power * 1.18 * charge_multiplier
 			lift = 1.25
 			spin = 0.42
 		_:
@@ -236,11 +237,16 @@ func try_manual_pass(direction: Vector3, pass_type: StringName = &"ground", char
 	return try_pass_ball(direction, pass_type, charged_power)
 
 func try_one_two_pass() -> bool:
+	var ball := _get_ball()
+	if ball == null or not ball.has_method("is_possessed_by") or not bool(ball.call("is_possessed_by", self)):
+		return false
 	var receiver := _find_best_teammate(false)
 	if receiver == null or not receiver.has_method("receive_one_two_link"):
 		return false
+	if not try_pass_ball(receiver.global_position - global_position, &"ground"):
+		return false
 	receiver.call("receive_one_two_link", self, one_two_link_duration)
-	return try_pass_ball(receiver.global_position - global_position, &"ground")
+	return true
 
 func receive_one_two_link(return_target: Node3D, duration: float = 1.0) -> void:
 	one_two_return_target = return_target
@@ -258,7 +264,10 @@ func try_one_two_return_pass() -> bool:
 
 func try_skill_move(skill_name: StringName, direction: Vector3 = Vector3.ZERO) -> bool:
 	var supported_skills: Array[StringName] = [&"body_feint", &"stepover", &"roulette", &"double_touch", &"elastico", &"marseille_turn", &"chop_turn", &"drag_back", &"flip_flap", &"rainbow_flick"]
+	var ball := _get_ball()
 	if skill_move_cooldown_remaining > 0.0 or not supported_skills.has(skill_name):
+		return false
+	if ball == null or not ball.has_method("is_possessed_by") or not bool(ball.call("is_possessed_by", self)):
 		return false
 	var forward := facing_direction.normalized()
 	var lateral := Vector3(-forward.z, 0.0, forward.x)
