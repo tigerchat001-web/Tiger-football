@@ -6,6 +6,7 @@ const BallBody = preload("res://scripts/ball/ball_body.gd")
 const PlayerController = preload("res://scripts/players/player_controller.gd")
 const PlayerSelection = preload("res://scripts/match/player_selection.gd")
 const VirtualPad = preload("res://scripts/ui/virtual_pad.gd")
+const MatchHUDScene = preload("res://scenes/ui/match_hud.tscn")
 
 var failures: int = 0
 
@@ -26,6 +27,7 @@ func _run_tests() -> void:
 	await _test_tackling_and_team_rules()
 	await _test_pass_variants_and_second_defender()
 	await _test_player_selection_and_pad_multitouch()
+	await _test_match_hud_scene()
 	await _test_goalkeeper_saves()
 	if failures == 0:
 		print("TIGER FOOTBALL FOUNDATION TESTS: ALL PASSED")
@@ -290,6 +292,15 @@ func _test_player_selection_and_pad_multitouch() -> void:
 	first.queue_free()
 	second.queue_free()
 	ball.queue_free()
+
+func _test_match_hud_scene() -> void:
+	var hud = MatchHUDScene.instantiate()
+	root.add_child(hud)
+	await process_frame
+	_check(hud.get_node_or_null("VirtualPad") != null, "match HUD instantiates the virtual PAD")
+	_check(hud.get_node_or_null("Overlay/Scoreboard/Score") != null, "match HUD includes a scoreboard label")
+	_check(hud.get_node_or_null("Overlay/Clock") != null, "match HUD includes a match clock")
+	hud.queue_free()
 
 func _test_ball_and_player() -> void:
 	var ball = BallBody.new()
