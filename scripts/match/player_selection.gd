@@ -15,7 +15,7 @@ func _ready() -> void:
 func refresh_players() -> void:
 	_players.clear()
 	for candidate in get_tree().get_nodes_in_group(player_group):
-		if candidate is TigerPlayerController:
+		if candidate is TigerPlayerController and not candidate.is_queued_for_deletion():
 			var player := candidate as TigerPlayerController
 			_players.append(player)
 			if not player.player_switch_requested.is_connected(_on_player_switch_requested):
