@@ -20,6 +20,7 @@ func _check(condition: bool, message: String) -> void:
 func _run_tests() -> void:
 	await _test_match_lifecycle()
 	await _test_ball_and_player()
+	await _test_teammate_pass_and_shot_profiles()
 	if failures == 0:
 		print("TIGER FOOTBALL FOUNDATION TESTS: ALL PASSED")
 		quit(0)
@@ -61,6 +62,45 @@ func _test_match_lifecycle() -> void:
 	_check(state.home_score == 1 and state.away_score == 1, "final score is preserved")
 	state.queue_free()
 	flow.queue_free()
+
+func _test_teammate_pass_and_shot_profiles() -> void:
+	var ball = BallBody.new()
+	root.add_child(ball)
+	var passer = PlayerController.new()
+	var teammate = PlayerController.new()
+	root.add_child(passer)
+	root.add_child(teammate)
+	passer.controlled_ball = ball
+	passer.facing_direction = Vector3.FORWARD
+	passer.pass_assist_range = 30.0
+	teammate.add_to_group(passer.teammate_group)
+	teammate.global_position = Vector3(0.0, 0.0, -8.0)
+	ball.global_position = Vector3(0.0, 0.0, -0.8)
+	_check(passer.try_control_ball(), "player controls ball before assisted pass")
+	_check(passer.try_pass_to_best_teammate(), "player selects an eligible forward teammate for pass")
+	_check(ball.possession_owner == null, "assisted pass releases ball ownership")
+	await physics_frame
+	_check(ball.linear_velocity.z < 0.0, "assisted pass travels toward selected teammate")
+
+	ball.stop_ball()
+	ball.global_position = passer.global_position + Vector3(0.0, 0.0, -0.8)
+	_check(passer.try_control_ball(), "player regains ball before finesse shot")
+	_check(passer.try_shoot_ball(Vector3(0.0, 0.0, -20.0), &"finesse"), "finesse shot profile is accepted")
+	await physics_frame
+	_check(ball.linear_velocity.length() > 0.0, "finesse shot creates physical movement")
+
+	ball.stop_ball()
+	ball.global_position = passer.global_position + Vector3(0.0, 0.0, -0.8)
+	_check(passer.try_control_ball(), "player regains ball before chip shot")
+	_check(passer.try_shoot_ball(Vector3(0.0, 0.0, -20.0), &"chip"), "chip shot profile is accepted")
+	await physics_frame
+	_check(ball.linear_velocity.y > 0.0, "chip shot produces elevated trajectory")
+
+	ball.stop_ball()
+	_check(not passer.try_shoot_ball(Vector3.ZERO, &"unknown"), "unknown shot profile is rejected")
+	passer.queue_free()
+	teammate.queue_free()
+	ball.queue_free()
 
 func _test_ball_and_player() -> void:
 	var ball = BallBody.new()
