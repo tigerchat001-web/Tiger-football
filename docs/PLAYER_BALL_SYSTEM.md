@@ -33,7 +33,9 @@ The pass and shot APIs require possession; players cannot remotely pass or shoot
 - WASD: move; Shift: sprint; E: control ball; Q: assisted ground pass; Space: power shot; C: standing tackle.
 - Touch actions are registered in the Godot InputMap: through pass, lofted pass, driven pass, cross, slide tackle, call second defender, finesse/chip shot, switch-player request, and pressure request. Keyboard mappings can be added without changing the player APIs.
 
-## Virtual PAD
+## Match HUD and Virtual PAD
+`scenes/ui/match_hud.tscn` composes the scoreboard, match clock and virtual PAD into a reusable CanvasLayer. Set its `match_state_path` to the match-state node path when adding it to a match scene; it reads the score fields and `get_clock_text()` when supplied.
+
 `scenes/ui/virtual_pad.tscn` uses `TigerVirtualPad` (`scripts/ui/virtual_pad.gd`). It provides a left analogue stick and a right-side multi-touch action cluster for Shoot, Pass, Through, Cross, Dash, Switch, Press, Tackle, Second Defender, One-Two, Feint, Shield, Loft, Driven, Finesse and Chip. It sends actions to the shared InputMap, so keyboard and touch use the same player controller. Multi-touch action reference counting keeps a button pressed until the final finger releases it. Add the scene as a full-screen Control above the match camera/HUD.
 
 `TigerPlayerSelection` (`scripts/match/player_selection.gd`) manages the controlled home-team player, switches toward the player nearest the ball, and routes Press requests to the active player's second-defender command. The called defender now has an AI movement step that closes on the opponent carrier. This is a focused defensive-support behavior, not full team tactics or complete defensive AI.
