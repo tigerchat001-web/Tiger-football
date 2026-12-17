@@ -295,6 +295,10 @@ func _test_ball_and_player() -> void:
 	ball.stop_ball()
 	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
 	_check(player.try_control_ball(), "player can regain a loose ball")
+	Input.action_press(&"shield_ball")
+	player._update_owned_ball_offset(false)
+	_check(ball.possession_offset.x > 0.0, "shielding moves ball to protected side of player")
+	Input.action_release(&"shield_ball")
 	_check(player.try_shoot_ball(player.global_position + Vector3(0.0, 0.0, -20.0)), "possessing player can shoot toward a target")
 	_check(ball.possession_owner == null, "shot releases ball possession")
 	await physics_frame
