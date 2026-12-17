@@ -38,7 +38,9 @@ The pass and shot APIs require possession; players cannot remotely pass or shoot
 
 `TigerPlayerSelection` (`scripts/match/player_selection.gd`) manages the controlled home-team player, switches toward the player nearest the ball, and routes Press requests to the active player's second-defender command. The called defender now has an AI movement step that closes on the opponent carrier. This is a focused defensive-support behavior, not full team tactics or complete defensive AI.
 
-One-two passes establish a timed return link on the receiver; the receiver can return the ball to the original passer while the link is active. Ball shielding slows the carrier and shifts the ball to the protected side while the Shield action is held. Body-feint, stepover and roulette hooks apply a short movement evade and emit `skill_move_requested` for future authored animation integration. They are not finished animation-backed eFootball skill moves.
+One-two passes establish a timed return link on the receiver; the receiver can return the ball to the original passer while the link is active. Ball shielding slows the carrier and shifts the ball to the protected side while the Shield action is held. Body-feint, stepover, double-touch, elastico, roulette, Marseille turn, chop turn, drag-back, flip-flap and rainbow-flick hooks apply distinct directional evade/turn movement and emit `skill_move_requested` for future authored animation integration. They are not finished animation-backed eFootball skill moves.
+
+Aerial finishing APIs include height-gated volley and header strikes. They reject balls below their respective height thresholds or outside interaction range. Authored jump/strike animations and full aerial collision handling are still required.
 
 These are development keyboard bindings only. Android release still requires virtual touch controls, input remapping, and real-device testing.
 
