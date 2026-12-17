@@ -28,6 +28,7 @@ signal skill_move_requested(skill_name: StringName)
 @export_range(0.5, 3.0, 0.1) var defensive_pressure_distance: float = 1.35
 @export_range(0.0, 1.0, 0.05) var defensive_intercept_lead: float = 0.25
 @export_range(0.2, 2.0, 0.05) var one_two_link_duration: float = 1.0
+@export_range(0.2, 2.0, 0.05) var max_control_charge_seconds: float = 0.9
 @export_range(0.5, 4.0, 0.1) var skill_move_cooldown: float = 1.0
 @export_range(1.0, 8.0, 0.1) var skill_move_impulse: float = 3.2
 @export var controlled_ball: RigidBody3D
@@ -42,6 +43,8 @@ var defensive_ai_enabled: bool = false
 var one_two_return_target: Node3D
 var one_two_time_remaining: float = 0.0
 var skill_move_cooldown_remaining: float = 0.0
+var pass_charge_seconds: float = 0.0
+var shot_charge_seconds: float = 0.0
 
 func _physics_process(delta: float) -> void:
 	if defensive_ai_enabled and second_defender_requested:
@@ -76,7 +79,12 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("control_ball"):
 		try_control_ball()
 	if Input.is_action_just_pressed("pass_ball"):
-		try_pass_to_best_teammate()
+		pass_charge_seconds = 0.0
+	if Input.is_action_pressed("pass_ball"):
+		pass_charge_seconds = minf(max_control_charge_seconds, pass_charge_seconds + delta)
+	if Input.is_action_just_released("pass_ball"):
+		try_pass_to_best_teammate(pass_charge_seconds / max_control_charge_seconds)
+		pass_charge_seconds = 0.0
 	if Input.is_action_just_pressed("pass_through"):
 		try_through_pass()
 	if Input.is_action_just_pressed("one_two"):
@@ -100,7 +108,12 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("pressure"):
 		pressure_requested.emit()
 	if Input.is_action_just_pressed("kick"):
-		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP, &"power")
+		shot_charge_seconds = 0.0
+	if Input.is_action_pressed("kick"):
+		shot_charge_seconds = minf(max_control_charge_seconds, shot_charge_seconds + delta)
+	if Input.is_action_just_released("kick"):
+		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP, &"power", 0.5 + 0.5 * shot_charge_seconds / max_control_charge_seconds)
+		shot_charge_seconds = 0.0
 	if Input.is_action_just_pressed("finesse_shot"):
 		try_shoot_ball(global_position + facing_direction * 18.0, &"finesse")
 	if Input.is_action_just_pressed("chip_shot"):
@@ -165,7 +178,7 @@ func try_tackle_ball(slide_tackle: bool = false) -> bool:
 	tackle_cooldown_remaining = tackle_cooldown * (1.4 if slide_tackle else 1.0)
 	return true
 
-func try_pass_ball(direction: Vector3 = Vector3.ZERO, pass_type: StringName = &"ground") -> bool:
+func try_pass_ball(direction: Vector3 = Vector3.ZERO, pass_type: StringName = &"ground", power_scale: float = 1.0) -> bool:
 	var ball := _get_ball()
 	if ball == null or not ball.has_method("is_possessed_by") or not ball.has_method("apply_kick_profile"):
 		return false
@@ -174,7 +187,7 @@ func try_pass_ball(direction: Vector3 = Vector3.ZERO, pass_type: StringName = &"
 	var pass_direction := direction if direction.length_squared() > 0.001 else facing_direction
 	if pass_direction.length_squared() < 0.001:
 		return false
-	var power := pass_power
+	var power := minf(1.0, pass_power * clampf(power_scale, 0.25, 1.75))
 	var lift := 0.0
 	var spin := 0.08
 	match pass_type:
@@ -200,11 +213,16 @@ func try_pass_ball(direction: Vector3 = Vector3.ZERO, pass_type: StringName = &"
 			return false
 	return bool(ball.call("apply_kick_profile", pass_direction.normalized(), power, lift, Vector3.UP, spin))
 
-func try_pass_to_best_teammate() -> bool:
+func try_pass_to_best_teammate(charge_ratio: float = 0.0) -> bool:
 	var target := _find_best_teammate(false)
 	if target == null:
 		return false
-	return try_pass_ball(target.global_position - global_position, &"ground")
+	var charged_power := lerpf(0.7, 1.45, clampf(charge_ratio, 0.0, 1.0))
+	return try_pass_ball(target.global_position - global_position, &"ground", charged_power)
+
+func try_manual_pass(direction: Vector3, pass_type: StringName = &"ground", charge_ratio: float = 0.0) -> bool:
+	var charged_power := lerpf(0.7, 1.45, clampf(charge_ratio, 0.0, 1.0))
+	return try_pass_ball(direction, pass_type, charged_power)
 
 func try_one_two_pass() -> bool:
 	var receiver := _find_best_teammate(false)
@@ -359,14 +377,14 @@ func clear_second_defender_call() -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 
-func try_shoot_ball(target_position: Vector3, shot_type: StringName = &"power") -> bool:
+func try_shoot_ball(target_position: Vector3, shot_type: StringName = &"power", power_scale: float = 1.0) -> bool:
 	var ball := _get_ball()
 	if ball == null or not ball.has_method("is_possessed_by") or not bool(ball.call("is_possessed_by", self)):
 		return false
 	var direction: Vector3 = target_position - ball.global_position
 	if direction.length_squared() < 0.001:
 		return false
-	var power := shot_power
+	var power := shot_power * clampf(power_scale, 0.25, 1.5)
 	var lift := 0.25
 	var spin_axis := Vector3.UP
 	var spin_strength := 0.12
