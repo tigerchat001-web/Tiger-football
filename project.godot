@@ -112,3 +112,7 @@ skill_feint={
 "deadzone": 0.2,
 "events": []
 }
+shield_ball={
+"deadzone": 0.2,
+"events": []
+}
