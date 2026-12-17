@@ -146,3 +146,9 @@ docs/
 3. Extend the Godot 4.8 gameplay regression suite for pass variants, defensive commands, player switching, and the virtual PAD. Existing match lifecycle, possession, assisted pass, shot profiles, tackling, and goalkeeper save checks passed in CI runs #81/#85; rerun CI for the new touch/pass work.
 4. Build one fully rigged player prototype and a small animation set before scaling the roster; connect the tested controller to the authored player and ball scenes.
 5. Keep PR #1 draft until the scene is no longer misleadingly presented as production visuals and validation evidence is attached.
+
+
+## Online PvP implementation progress (in progress)
+- Added an ENet two-device session transport in `scripts/network/online_session.gd`: host/join/leave, host peer 1, one remote opponent, team assignment, bounded input-intent packets, replay/rate checks, and server-to-client snapshot transport.
+- Added `docs/ONLINE_PVP.md` documenting the authority model, LAN-first testing, security rules, and remaining blockers.
+- Important: this is networking transport only. It is not yet connected to player/ball simulation or a match scene. No matchmaking, relay/NAT traversal, authentication, prediction/reconciliation, reconnect flow, Android two-device evidence, or playable online match is complete.
