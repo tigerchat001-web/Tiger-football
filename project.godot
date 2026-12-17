@@ -140,3 +140,33 @@ jockey={
 "deadzone": 0.2,
 "events": []
 }
+
+; Local PvP: Player 2 uses IJKL movement and the right-side action keys.
+p2_move_left={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":74)]}
+p2_move_right={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":76)]}
+p2_move_forward={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":73)]}
+p2_move_back={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":75)]}
+p2_sprint={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":89)]}
+p2_kick={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":79)]}
+p2_control_ball={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":80)]}
+p2_pass_ball={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":85)]}
+p2_tackle={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":66)]}
+p2_pass_through={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":72)]}
+p2_pass_lofted={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":71)]}
+p2_pass_driven={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":70)]}
+p2_cross_ball={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":86)]}
+p2_slide_tackle={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":78)]}
+p2_call_second_defender={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":77)]}
+p2_finesse_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":82)]}
+p2_chip_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":84)]}
+p2_switch_player={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":89)]}
+p2_pressure={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":67)]}
+p2_one_two={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":88)]}
+p2_skill_feint={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":90)]}
+p2_shield_ball={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":65)]}
+p2_skill_stepover={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":49)]}
+p2_skill_roulette={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":50)]}
+p2_volley_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":51)]}
+p2_header_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":52)]}
+p2_pass_lofted_through={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":53)]}
+p2_jockey={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":54)]}
