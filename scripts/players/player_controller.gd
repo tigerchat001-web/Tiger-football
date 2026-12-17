@@ -2,7 +2,6 @@ extends CharacterBody3D
 class_name TigerPlayerController
 
 ## Responsive on-foot controller. Assign authored player visuals as a child scene.
-## Input actions are configured in project.godot; no placeholder player mesh is created.
 @export_range(1.0, 12.0, 0.1) var move_speed: float = 5.2
 @export_range(1.0, 2.5, 0.05) var sprint_multiplier: float = 1.45
 @export_range(1.0, 30.0, 0.5) var acceleration: float = 18.0
@@ -12,6 +11,10 @@ class_name TigerPlayerController
 @export_range(0.1, 1.0, 0.05) var kick_power: float = 0.65
 @export_range(0.1, 1.0, 0.05) var pass_power: float = 0.42
 @export_range(0.1, 1.0, 0.05) var shot_power: float = 0.95
+@export_range(0.0, 1.0, 0.05) var finesse_power: float = 0.72
+@export_range(0.0, 2.0, 0.05) var chip_lift: float = 1.35
+@export var teammate_group: StringName = &"tiger_teammates"
+@export_range(2.0, 40.0, 1.0) var pass_assist_range: float = 24.0
 @export var controlled_ball: RigidBody3D
 @export var camera_reference: Camera3D
 
@@ -22,6 +25,7 @@ func _physics_process(delta: float) -> void:
 	if not can_control:
 		velocity = velocity.move_toward(Vector3.ZERO, braking * delta)
 		move_and_slide()
+		_update_owned_ball_offset(false)
 		return
 
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -45,18 +49,18 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("control_ball"):
 		try_control_ball()
 	if Input.is_action_just_pressed("pass_ball"):
-		try_pass_ball()
+		try_pass_to_best_teammate()
 	if Input.is_action_just_pressed("kick"):
-		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP * 1.0)
+		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP * 1.0, &"power")
 
 	move_and_slide()
+	_update_owned_ball_offset(sprinting)
 
 func _get_camera_relative_direction(input_vector: Vector2) -> Vector3:
 	if input_vector.length_squared() < 0.001:
 		return Vector3.ZERO
 	if camera_reference == null:
 		return Vector3(input_vector.x, 0.0, input_vector.y).normalized()
-
 	var forward := -camera_reference.global_basis.z
 	var right := camera_reference.global_basis.x
 	forward.y = 0.0
@@ -70,13 +74,24 @@ func _get_ball() -> Node:
 		return null
 	return controlled_ball
 
+func _update_owned_ball_offset(sprinting: bool) -> void:
+	var ball := _get_ball()
+	if ball == null or not ball.has_method("is_possessed_by") or not bool(ball.call("is_possessed_by", self)):
+		return
+	if ball.has_method("set_possession_offset"):
+		var speed_ratio := clampf(Vector2(velocity.x, velocity.z).length() / (move_speed * sprint_multiplier), 0.0, 1.0)
+		var forward_distance := lerpf(0.92, 1.38, speed_ratio)
+		if sprinting:
+			forward_distance += 0.16
+		ball.call("set_possession_offset", Vector3(0.0, 0.22, -forward_distance))
+
 func try_control_ball() -> bool:
 	var ball := _get_ball()
 	if ball == null or not ball.has_method("set_possession_owner"):
 		return false
 	if global_position.distance_to(ball.global_position) > control_range:
 		return false
-	return bool(ball.call("set_possession_owner", self, Vector3(0.0, 0.25, -1.05)))
+	return bool(ball.call("set_possession_owner", self, Vector3(0.0, 0.22, -0.92)))
 
 func try_pass_ball(direction: Vector3 = Vector3.ZERO) -> bool:
 	var ball := _get_ball()
@@ -84,7 +99,6 @@ func try_pass_ball(direction: Vector3 = Vector3.ZERO) -> bool:
 		return false
 	if not bool(ball.call("is_possessed_by", self)):
 		return false
-
 	var pass_direction := direction
 	if pass_direction.length_squared() < 0.001:
 		pass_direction = facing_direction
@@ -93,18 +107,62 @@ func try_pass_ball(direction: Vector3 = Vector3.ZERO) -> bool:
 		return false
 	return bool(ball.call("apply_kick", pass_direction.normalized(), pass_power, Vector3.UP))
 
-func try_shoot_ball(target_position: Vector3) -> bool:
+func try_pass_to_best_teammate() -> bool:
+	var best_target: Node3D = null
+	var best_score := INF
+	for candidate in get_tree().get_nodes_in_group(teammate_group):
+		if not candidate is Node3D or candidate == self:
+			continue
+		var target := candidate as Node3D
+		var offset := target.global_position - global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance < 2.0 or distance > pass_assist_range:
+			continue
+		var alignment := facing_direction.dot(offset.normalized())
+		if alignment < -0.15:
+			continue
+		var score := distance + (1.0 - alignment) * 8.0
+		if score < best_score:
+			best_score = score
+			best_target = target
+	if best_target == null:
+		return false
+	return try_pass_ball(best_target.global_position - global_position)
+
+func try_shoot_ball(target_position: Vector3, shot_type: StringName = &"power") -> bool:
 	var ball := _get_ball()
-	if ball == null or not ball.has_method("is_possessed_by") or not ball.has_method("apply_kick"):
+	if ball == null or not ball.has_method("is_possessed_by"):
 		return false
 	if not bool(ball.call("is_possessed_by", self)):
 		return false
 	var shot_direction: Vector3 = target_position - ball.global_position
 	if shot_direction.length_squared() < 0.001:
 		return false
-	return bool(ball.call("apply_kick", shot_direction.normalized(), shot_power, Vector3.UP))
+	if not ball.has_method("apply_kick_profile"):
+		return bool(ball.call("apply_kick", shot_direction.normalized(), shot_power, Vector3.UP))
+	var power := shot_power
+	var lift := 0.25
+	var spin_axis := Vector3.UP
+	var spin_strength := 0.12
+	match shot_type:
+		&"finesse":
+			power = finesse_power
+			lift = 0.42
+			spin_axis = Vector3.UP + Vector3(0.0, 0.0, 1.0)
+			spin_strength = 0.75
+		&"chip":
+			power = shot_power * 0.72
+			lift = chip_lift
+			spin_strength = 0.08
+		&"power":
+			power = shot_power
+			lift = 0.25
+		_:
+			return false
+	return bool(ball.call("apply_kick_profile", shot_direction.normalized(), power, lift, spin_axis, spin_strength))
 
-## Legacy direct kick interaction retained for compatibility with early test scenes.
+## Compatibility interaction for early test scenes.
 func try_kick_ball() -> bool:
 	var ball := _get_ball()
 	if ball == null or not ball.has_method("apply_kick"):
