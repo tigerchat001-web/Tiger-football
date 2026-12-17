@@ -92,3 +92,13 @@ This workflow is a build pipeline only. Its existence does not mean the native l
 - The follow-up run is still in progress. Do not claim the addon is installed until the install job commits it and the resulting branch tree contains the expected files.
 - The Godot 4.8 validation on commit `1b0f70ff63388eab8658c7069fed4c4bd716fcd3` passed project import, main-scene launch, match regression, online PvP regression, and Node signaling tests. This validation ran before the native addon was installed.
 - Still not verified: native extension loading in Godot 4.8, Android ARM64 export/install, live WSS signaling deployment, STUN/TURN connectivity, and a complete match between two physical Android phones on separate internet connections.
+
+## Live signaling deployment update (2026-12-17)
+
+- A public signaling-only service has been deployed from this repository's `development/godot-4.8-foundation` branch to Render's Singapore region on the **Free** plan.
+- Public base URL: https://tiger-football-room-signaling.onrender.com
+- WebSocket signaling URL: `wss://tiger-football-room-signaling.onrender.com/signal`
+- Health check: `/healthz`; Render reports the first deployment as **live** after a successful build and startup.
+- `project.godot` now sets `tiger_football/online/signaling_url` to this WSS endpoint. Render auto-deploy is enabled for future commits on the development branch.
+- Free services can sleep when idle and may have a cold-start delay. The signaling service only coordinates WebRTC negotiation; it does not relay gameplay packets or host matches.
+- Still outstanding: live two-phone room creation/join and WebRTC negotiation, TURN fallback for restrictive mobile NAT, Android ARM64 extension load/export, and a complete match over two separate mobile internet connections. Do not advertise online PvP as release-ready until those acceptance tests pass.
