@@ -13,6 +13,9 @@ extends Node3D
 @onready var exit_button: Button = $MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox/ExitButton
 @onready var menu_status: Label = $MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox/MenuStatus
 
+const ONLINE_TEST_MATCH_SCENE := preload("res://scenes/match/online_network_test_match.tscn")
+var active_online_match: TigerOnlineNetworkTestMatch
+
 func _ready() -> void:
 	_setup_environment()
 	_setup_camera()
@@ -40,7 +43,27 @@ func _on_lobby_back_requested() -> void:
 	main_menu.show()
 
 func _on_online_peer_connected() -> void:
-	online_lobby.status_label.text = "Opponent connected. Direct WebRTC link is ready. Match scene integration is the next step."
+	if active_online_match != null and is_instance_valid(active_online_match):
+		return
+	active_online_match = ONLINE_TEST_MATCH_SCENE.instantiate()
+	add_child(active_online_match)
+	active_online_match.leave_requested.connect(_on_online_test_match_leave)
+	if not active_online_match.setup_online_room(online_lobby.room_peer):
+		online_lobby.status_label.text = "WebRTC is connected, but the test match could not bind its player and ball nodes."
+		active_online_match.queue_free()
+		active_online_match = null
+		return
+	main_menu.hide()
+	online_lobby.hide()
+
+func _on_online_test_match_leave() -> void:
+	if online_lobby.room_peer != null:
+		online_lobby.room_peer.leave_room()
+	if active_online_match != null and is_instance_valid(active_online_match):
+		active_online_match.queue_free()
+	active_online_match = null
+	online_lobby.hide()
+	main_menu.show()
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()
