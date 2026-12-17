@@ -91,6 +91,10 @@ func _physics_process(delta: float) -> void:
 		try_one_two_pass()
 	if Input.is_action_just_pressed("skill_feint"):
 		try_skill_move(&"body_feint")
+	if Input.is_action_just_pressed("skill_stepover"):
+		try_skill_move(&"stepover")
+	if Input.is_action_just_pressed("skill_roulette"):
+		try_skill_move(&"roulette")
 	if Input.is_action_just_pressed("pass_lofted"):
 		try_pass_ball(facing_direction, &"lofted")
 	if Input.is_action_just_pressed("pass_driven"):
@@ -246,17 +250,33 @@ func try_one_two_return_pass() -> bool:
 	return true
 
 func try_skill_move(skill_name: StringName, direction: Vector3 = Vector3.ZERO) -> bool:
-	if skill_move_cooldown_remaining > 0.0 or skill_name not in [&"body_feint", &"stepover", &"roulette"]:
+	var supported_skills: Array[StringName] = [&"body_feint", &"stepover", &"roulette", &"double_touch", &"elastico", &"marseille_turn", &"chop_turn", &"drag_back", &"flip_flap", &"rainbow_flick"]
+	if skill_move_cooldown_remaining > 0.0 or not supported_skills.has(skill_name):
 		return false
+	var forward := facing_direction.normalized()
+	var lateral := Vector3(-forward.z, 0.0, forward.x)
 	var move_direction := direction
 	if move_direction.length_squared() < 0.001:
-		move_direction = Vector3(-facing_direction.z, 0.0, facing_direction.x)
+		match skill_name:
+			&"body_feint", &"stepover":
+				move_direction = lateral + forward * (0.35 if skill_name == &"stepover" else 0.0)
+			&"double_touch", &"elastico", &"flip_flap":
+				move_direction = lateral * 1.4 + forward * 0.65
+			&"roulette", &"marseille_turn", &"rainbow_flick":
+				move_direction = -forward + lateral * 0.35
+			&"chop_turn":
+				move_direction = lateral - forward * 0.7
+			&"drag_back":
+				move_direction = -forward
 	move_direction.y = 0.0
 	if move_direction.length_squared() < 0.001:
 		return false
 	move_direction = move_direction.normalized()
 	velocity.x += move_direction.x * skill_move_impulse
 	velocity.z += move_direction.z * skill_move_impulse
+	if skill_name in [&"roulette", &"marseille_turn", &"chop_turn"]:
+		facing_direction = -facing_direction
+		rotation.y = atan2(-facing_direction.x, -facing_direction.z)
 	skill_move_cooldown_remaining = skill_move_cooldown
 	skill_move_requested.emit(skill_name)
 	return true
