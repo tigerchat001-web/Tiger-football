@@ -75,9 +75,13 @@ jobs:
           if [ "${{ matrix.platform }}" = "android" ]; then
             test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_debug.arm64.so
             test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_release.arm64.so
+            readelf -h bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_debug.arm64.so | grep -q "AArch64"
+            readelf -h bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_release.arm64.so | grep -q "AArch64"
           else
             test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_debug.x86_64.so
             test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so
+            readelf -h bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_debug.x86_64.so | grep -q "Advanced Micro Devices X86-64"
+            readelf -h bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so | grep -q "Advanced Micro Devices X86-64"
           fi
 
       - name: Upload built extension
@@ -105,6 +109,14 @@ jobs:
           path: /tmp/webrtc-native
           merge-multiple: true
 
+      - name: Install Godot 4.8 for native extension smoke tests
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+          cache: true
+
       - name: Install extension files
         run: |
           test -f /tmp/webrtc-native/webrtc_native.gdextension
@@ -116,6 +128,12 @@ jobs:
           cp /tmp/webrtc-native/webrtc_native.gdextension addons/webrtc_native/
           cp -R /tmp/webrtc-native/lib addons/webrtc_native/
           find addons/webrtc_native -type f -print
+          godot --version | grep -E '^4\.8'
+          godot --headless --editor --path . --quit
+          godot --headless --path . --script res://tests/webrtc_extension_smoke_test.gd
+          godot --headless --path . --quit-after 3
+          godot --headless --path . --script res://tests/match_system_test.gd
+          godot --headless --path . --script res://tests/online_pvp_test.gd
           git status --short
 
       - name: Commit verified native extension
