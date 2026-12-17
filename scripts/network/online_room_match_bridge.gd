@@ -22,9 +22,9 @@ const ACTION_BITS := {
 	&"jockey": 1 << 23,
 }
 
-@export var room_peer: TigerOnlineRoomPeer
-@export var home_player: TigerPlayerController
-@export var away_player: TigerPlayerController
+@export var room_peer: Node
+@export var home_player: CharacterBody3D
+@export var away_player: CharacterBody3D
 @export var ball: RigidBody3D
 @export_range(5.0, 30.0, 1.0) var snapshot_rate_hz := 20.0
 @export_range(5.0, 60.0, 1.0) var guest_input_rate_hz := 30.0
@@ -43,7 +43,7 @@ func _ready() -> void:
 		if room_peer.is_data_channel_open():
 			_configure_match()
 
-func bind_match(peer: TigerOnlineRoomPeer, home: TigerPlayerController, away: TigerPlayerController, match_ball: RigidBody3D) -> bool:
+func bind_match(peer: Node, home: CharacterBody3D, away: CharacterBody3D, match_ball: RigidBody3D) -> bool:
 	if peer == null or home == null or away == null or match_ball == null:
 		return false
 	room_peer = peer
