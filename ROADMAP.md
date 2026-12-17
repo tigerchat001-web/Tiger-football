@@ -83,7 +83,7 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 
 ## Controls implementation status (in progress)
 - Implemented ground, driven, lofted, through, lofted-through and cross pass profiles; forward teammate selection; and one-two link/return-pass APIs.
-- Added power, finesse and chip shot profiles, team-aware standing/slide tackle, and body-feint/stepover/roulette movement hooks with a cooldown, plus a held shielding stance that slows the carrier and protects the ball on the far side. Skill animation clips are not yet authored or connected.
+- Added power, finesse and chip shot profiles, team-aware standing/slide tackle, and body-feint, stepover, double-touch, elastico, roulette, Marseille turn, chop turn, drag-back, flip-flap and rainbow-flick movement hooks with a cooldown, plus height-gated volley/header strikes, plus a held shielding stance that slows the carrier and protects the ball on the far side. Skill animation clips are not yet authored or connected.
 - Second Defender now assigns the nearest eligible teammate and provides an active pursuit/closing movement step toward the opponent carrying the ball.
 - Added `TigerPlayerSelection` to coordinate active-player switching and route the PAD Switch and Press requests into selection/defensive-support logic.
 - Added reusable `scenes/ui/virtual_pad.tscn`: left analogue stick and multi-touch right-side actions. Touch reference counting prevents one finger releasing a button still held by another.
