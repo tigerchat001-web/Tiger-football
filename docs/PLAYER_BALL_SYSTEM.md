@@ -22,19 +22,20 @@ Ball actions:
 - `try_shoot_ball(target_position, shot_type)`: release a possessed ball toward a target using `power`, `finesse`, or `chip` profiles.
 - `try_kick_ball()`: retained as a compatibility interaction for earlier test scenes.
 
-The pass and shot APIs require possession; players cannot remotely pass or shoot a ball owned by another player. While carrying the ball, the controller adjusts its dribble distance with player speed and sprint state.
+The pass and shot APIs require possession; players cannot remotely pass or shoot a ball owned by another player. Defensive tackle checks distance, rejects same-team possession, transfers possession from an opponent, and applies a cooldown. Configure each player with a team group such as `team_home` or `team_away` and add the player to that group. While carrying the ball, the controller adjusts its dribble distance with player speed and sprint state.
 
 ## Development keyboard inputs
 - WASD: move.
 - Shift: sprint.
 - E: attempt to control the ball.
 - Q: pass to the best eligible forward teammate in the `tiger_teammates` group (falls back to no action if no teammate qualifies).
+- C: attempt a standing tackle; slide-tackle range is available through the controller API for future mobile controls.
 - Space: power shot toward the current facing direction. The script also exposes finesse and chip shot profiles for future touch controls.
 
 These are development keyboard bindings only. Android release still requires virtual touch controls, input remapping, and real-device testing.
 
 ## Automated checks
-The Godot 4.8 CI suite covers match lifecycle, ball kick validation, physical impulse, ball reset, possession acquisition, possession ownership, pass release and movement, assisted teammate selection, power/finesse/chip shot profiles, shot movement, and interaction range. These checks passed in [GitHub Actions run #60](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50070328322) on 17 December 2026.
+The Godot 4.8 CI suite covers match lifecycle, ball kick validation, physical impulse, ball reset, possession acquisition, possession ownership, pass release and movement, assisted teammate selection, power/finesse/chip shot profiles, shot movement, team-safe tackles, possession stealing, tackle cooldown, and interaction range. These checks passed in [GitHub Actions run #60](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50070328322) on 17 December 2026.
 
 Run locally:
 ```sh
