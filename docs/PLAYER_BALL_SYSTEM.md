@@ -18,19 +18,21 @@ Attach `TigerPlayerController` to a `CharacterBody3D` with an authored player ch
 
 Ball actions:
 - `try_control_ball()`: acquire possession only inside `control_range`.
-- `try_pass_ball(direction)`: release a possessed ball with lower pass power. `try_pass_to_best_teammate()` chooses a forward teammate from the configured `tiger_teammates` group using distance and facing alignment.
+- `try_pass_ball(direction, pass_type)`: release a possessed ball using `ground`, `driven`, `lofted`, `through`, `lofted_through`, or `cross` profiles.
+- `try_pass_to_best_teammate()`: choose a forward teammate using distance and facing alignment.
+- `try_through_pass()`: lead a forward teammate using their current velocity and the configured lead distance.
+- `try_cross_ball()`: loft a cross toward a forward teammate or into the forward channel.
 - `try_shoot_ball(target_position, shot_type)`: release a possessed ball toward a target using `power`, `finesse`, or `chip` profiles.
 - `try_kick_ball()`: retained as a compatibility interaction for earlier test scenes.
 
 The pass and shot APIs require possession; players cannot remotely pass or shoot a ball owned by another player. Defensive tackle checks distance, rejects same-team possession, transfers possession from an opponent, and applies a cooldown. Configure each player with a team group such as `team_home` or `team_away` and add the player to that group. While carrying the ball, the controller adjusts its dribble distance with player speed and sprint state.
 
 ## Development keyboard inputs
-- WASD: move.
-- Shift: sprint.
-- E: attempt to control the ball.
-- Q: pass to the best eligible forward teammate in the `tiger_teammates` group (falls back to no action if no teammate qualifies).
-- C: attempt a standing tackle; slide-tackle range is available through the controller API for future mobile controls.
-- Space: power shot toward the current facing direction. The script also exposes finesse and chip shot profiles for future touch controls.
+- WASD: move; Shift: sprint; E: control ball; Q: assisted ground pass; Space: power shot; C: standing tackle.
+- Touch actions are registered in the Godot InputMap: through pass, lofted pass, driven pass, cross, slide tackle, call second defender, finesse/chip shot, switch-player request, and pressure request. Keyboard mappings can be added without changing the player APIs.
+
+## Virtual PAD
+`scenes/ui/virtual_pad.tscn` uses `TigerVirtualPad` (`scripts/ui/virtual_pad.gd`). It provides a left analogue stick and a right-side multi-touch action cluster for Shoot, Pass, Through, Cross, Dash, Switch, Press, Tackle, and Second Defender. It sends actions to the shared InputMap, so keyboard and touch use the same player controller. Add the scene as a full-screen Control above the match camera/HUD. Player switching and pressure currently emit request signals; they require a match-level selector and defensive AI to complete their gameplay effect.
 
 These are development keyboard bindings only. Android release still requires virtual touch controls, input remapping, and real-device testing.
 
@@ -50,6 +52,8 @@ File: `scripts/players/goalkeeper_controller.gd`
 Attach `TigerGoalkeeperController` to a `CharacterBody3D` with an authored goalkeeper scene. `try_save_ball(ball)` checks reach and whether the shot is moving toward the keeper. Slow reachable shots are caught and assigned to the keeper; high-speed shots are parried away using a reflected velocity and configurable restitution. A cooldown prevents repeated saves. This is a tested save-response component, not yet a complete goalkeeper AI, diving animation, goal-line positioning system, or goal detection integration.
 
 ## Still not implemented
+- Mount and visually tune the virtual PAD in a complete match HUD; wire player-switch and pressure request signals to match-level systems.
+- One-two wall passes, manual pass aim/power, advanced skill moves, feints, shielding, volleys, headers, and complete defensive AI.
 - Reviewed authored football mesh, player mesh, skeleton, skinning, and animation clips.
 - Team-mate target selection and pass assistance, through balls, crosses, volleys, headers, and finesse shots.
 - Tackling, interception, goalkeeper, fouls, offside, and match AI.
