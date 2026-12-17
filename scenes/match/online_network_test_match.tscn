@@ -40,7 +40,7 @@ mesh = SubResource("BoxMesh_field")
 shape = SubResource("Box_field")
 
 [node name="HomePlayer" type="CharacterBody3D" parent="."]
-position = Vector3(0, 1, 12)
+position = Vector3(0, 0, 12)
 script = ExtResource("2_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HomePlayer"]
@@ -52,7 +52,7 @@ position = Vector3(0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_player")
 
 [node name="AwayPlayer" type="CharacterBody3D" parent="."]
-position = Vector3(0, 1, -12)
+position = Vector3(0, 0, -12)
 script = ExtResource("2_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AwayPlayer"]
@@ -64,7 +64,7 @@ position = Vector3(0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_player")
 
 [node name="Ball" type="RigidBody3D" parent="."]
-position = Vector3(0, 0.5, 0)
+position = Vector3(0, 0.22, 0)
 script = ExtResource("3_ball")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ball"]
