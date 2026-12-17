@@ -21,6 +21,7 @@ func _run_tests() -> void:
 	await _test_match_lifecycle()
 	await _test_ball_and_player()
 	await _test_teammate_pass_and_shot_profiles()
+	await _test_tackling_and_team_rules()
 	if failures == 0:
 		print("TIGER FOOTBALL FOUNDATION TESTS: ALL PASSED")
 		quit(0)
@@ -62,6 +63,40 @@ func _test_match_lifecycle() -> void:
 	_check(state.home_score == 1 and state.away_score == 1, "final score is preserved")
 	state.queue_free()
 	flow.queue_free()
+
+func _test_tackling_and_team_rules() -> void:
+	var ball = BallBody.new()
+	root.add_child(ball)
+	var defender = PlayerController.new()
+	var opponent = PlayerController.new()
+	var teammate = PlayerController.new()
+	root.add_child(defender)
+	root.add_child(opponent)
+	root.add_child(teammate)
+	defender.controlled_ball = ball
+	defender.team_group = &"team_home"
+	opponent.team_group = &"team_away"
+	teammate.team_group = &"team_home"
+	defender.add_to_group(defender.team_group)
+	opponent.add_to_group(opponent.team_group)
+	teammate.add_to_group(teammate.team_group)
+	opponent.global_position = Vector3(0.0, 0.0, -0.5)
+	teammate.global_position = Vector3(0.0, 0.0, -0.5)
+	ball.global_position = Vector3(0.0, 0.0, -0.5)
+	_check(ball.set_possession_owner(teammate), "teammate takes initial possession")
+	_check(not defender.try_tackle_ball(), "player cannot tackle a teammate")
+	_check(ball.is_possessed_by(teammate), "friendly possession remains unchanged")
+	_check(ball.set_possession_owner(opponent), "opponent takes possession for tackle test")
+	_check(defender.try_tackle_ball(), "defender wins ball from opponent in tackle range")
+	_check(ball.is_possessed_by(defender), "successful tackle transfers ball ownership")
+	_check(not defender.try_tackle_ball(), "tackle cooldown prevents immediate repeat tackle")
+	ball.stop_ball()
+	ball.global_position = Vector3(0.0, 0.0, -5.0)
+	_check(not defender.try_tackle_ball(true), "slide tackle cannot reach beyond extended range")
+	defender.queue_free()
+	opponent.queue_free()
+	teammate.queue_free()
+	ball.queue_free()
 
 func _test_teammate_pass_and_shot_profiles() -> void:
 	var ball = BallBody.new()
