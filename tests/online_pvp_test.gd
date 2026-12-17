@@ -4,6 +4,7 @@ const OnlineSession = preload("res://scripts/network/online_session.gd")
 const PlayerController = preload("res://scripts/players/player_controller.gd")
 const RoomCode = preload("res://scripts/network/room_code.gd")
 const RoomPeer = preload("res://scripts/network/online_room_peer.gd")
+const RoomLobbyScene = preload("res://scenes/ui/online_room_lobby.tscn")
 
 var failures: int = 0
 
@@ -20,6 +21,7 @@ func _check(condition: bool, message: String) -> void:
 func _run_tests() -> void:
 	_test_input_sanitization()
 	_test_room_codes_and_peer_configuration()
+	_test_room_lobby_scene()
 	_test_session_guardrails()
 	_test_network_player_input()
 	if failures == 0:
@@ -47,6 +49,14 @@ func _test_room_codes_and_peer_configuration() -> void:
 	_check(room_peer.join_room("not-a-room") == ERR_INVALID_PARAMETER, "invalid room code is rejected before network access")
 	_check(room_peer.join_room("TGR-7K2P9M") == ERR_UNCONFIGURED, "valid room code still requires a configured WSS endpoint")
 	room_peer.queue_free()
+
+func _test_room_lobby_scene() -> void:
+	var lobby := RoomLobbyScene.instantiate()
+	root.add_child(lobby)
+	_check(lobby.get_node_or_null("RoomPeer") != null, "online room lobby owns a WebRTC room peer")
+	_check(lobby.get_node_or_null("Center/Panel/Margin/VBox/CreateRoomButton") != null, "online room lobby exposes create-room action")
+	_check(lobby.get_node_or_null("Center/Panel/Margin/VBox/JoinRow/JoinRoomButton") != null, "online room lobby exposes join-room action")
+	lobby.queue_free()
 
 func _test_network_player_input() -> void:
 	var player := PlayerController.new()
