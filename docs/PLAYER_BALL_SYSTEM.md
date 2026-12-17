@@ -40,7 +40,7 @@ The pass and shot APIs require possession; players cannot remotely pass or shoot
 
 One-two passes establish a timed return link on the receiver; the receiver can return the ball to the original passer while the link is active. Ball shielding slows the carrier and shifts the ball to the protected side while the Shield action is held. Body-feint, stepover, double-touch, elastico, roulette, Marseille turn, chop turn, drag-back, flip-flap and rainbow-flick hooks apply distinct directional evade/turn movement and emit `skill_move_requested` for future authored animation integration. They are not finished animation-backed eFootball skill moves.
 
-Aerial finishing APIs include height-gated volley and header strikes. They reject balls below their respective height thresholds or outside interaction range. Authored jump/strike animations and full aerial collision handling are still required.
+Aerial finishing APIs include height-gated volley and header strikes. The PAD exposes separate Volley and Header actions. Lofted through pass is exposed as a separate PAD action from the driven/ground through pass. They reject balls below their respective height thresholds or outside interaction range. Authored jump/strike animations and full aerial collision handling are still required.
 
 These are development keyboard bindings only. Android release still requires virtual touch controls, input remapping, and real-device testing.
 
