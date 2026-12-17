@@ -208,6 +208,16 @@ func _test_pass_variants_and_second_defender() -> void:
 	await physics_frame
 	_check(ball.linear_velocity.x > 0.0, "manual pass follows the selected aim direction")
 	ball.stop_ball()
+	ball.global_position = player.global_position + Vector3(0.0, 0.5, -1.0)
+	_check(not player.try_volley_shot(Vector3(0.0, 0.5, -10.0)), "volley rejects a ball below aerial strike height")
+	ball.global_position = player.global_position + Vector3(0.0, 1.0, -1.0)
+	_check(player.try_volley_shot(Vector3(0.0, 1.0, -10.0)), "volley strikes a ball at aerial height")
+	await physics_frame
+	_check(ball.linear_velocity.length() > 0.0, "volley creates physical ball movement")
+	ball.stop_ball()
+	ball.global_position = player.global_position + Vector3(0.0, 1.3, -1.0)
+	_check(player.try_header_shot(Vector3(0.0, 1.3, -10.0)), "header strikes a ball above head-height threshold")
+	ball.stop_ball()
 	ball.global_position = Vector3(0.0, 0.0, -0.8)
 	_check(passer.try_control_ball(), "passer regains possession for one-two")
 	_check(passer.try_one_two_pass(), "one-two pass is sent to an eligible teammate")
