@@ -2,7 +2,6 @@ extends CharacterBody3D
 class_name TigerPlayerController
 
 signal player_switch_requested
-signal pressure_requested
 signal skill_move_requested(skill_name: StringName)
 signal aerial_action_requested(action_name: StringName)
 
@@ -28,6 +27,8 @@ signal aerial_action_requested(action_name: StringName)
 @export_range(1.0, 10.0, 0.1) var defensive_support_speed: float = 4.6
 @export_range(0.5, 3.0, 0.1) var defensive_pressure_distance: float = 1.35
 @export_range(0.0, 1.0, 0.05) var defensive_intercept_lead: float = 0.25
+@export_range(0.1, 1.0, 0.05) var jockey_speed_ratio: float = 0.52
+@export_range(0.0, 1.0, 0.05) var pressure_assist_weight: float = 0.6
 @export_range(0.2, 2.0, 0.05) var one_two_link_duration: float = 1.0
 @export_range(1.0, 10.0, 0.1) var one_two_run_speed: float = 5.8
 @export_range(0.2, 2.0, 0.05) var max_control_charge_seconds: float = 0.9
@@ -69,9 +70,14 @@ func _physics_process(delta: float) -> void:
 		return
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var move_direction := _get_camera_relative_direction(input_vector)
+	var pressure_direction := get_pressure_direction()
+	var pressing := Input.is_action_pressed("pressure") and pressure_direction.length_squared() > 0.001
+	var jockeying := Input.is_action_pressed("jockey") and pressure_direction.length_squared() > 0.001
+	if pressing:
+		move_direction = pressure_direction if move_direction.length_squared() < 0.001 else (move_direction + pressure_direction * pressure_assist_weight).normalized()
 	var sprinting := Input.is_action_pressed("sprint")
 	var shielding := _is_shielding_ball()
-	var target_speed := move_speed * (sprint_multiplier if sprinting else 1.0) * (0.58 if shielding else 1.0)
+	var target_speed := move_speed * (sprint_multiplier if sprinting else 1.0) * (0.58 if shielding else 1.0) * (jockey_speed_ratio if jockeying else (1.08 if pressing else 1.0))
 	var target_velocity := move_direction * target_speed
 	var rate := acceleration if move_direction.length_squared() > 0.001 else braking
 	velocity.x = move_toward(velocity.x, target_velocity.x, rate * delta)
@@ -82,6 +88,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	if move_direction.length_squared() > 0.001:
 		facing_direction = move_direction.normalized()
+		if jockeying or pressing:
+			facing_direction = pressure_direction
 		rotation.y = atan2(-facing_direction.x, -facing_direction.z)
 	if Input.is_action_just_pressed("control_ball"):
 		try_control_ball()
@@ -118,8 +126,6 @@ func _physics_process(delta: float) -> void:
 		call_second_defender()
 	if Input.is_action_just_pressed("switch_player"):
 		player_switch_requested.emit()
-	if Input.is_action_just_pressed("pressure"):
-		pressure_requested.emit()
 	if Input.is_action_just_pressed("kick"):
 		shot_charge_seconds = 0.0
 	if Input.is_action_pressed("kick"):
@@ -149,6 +155,19 @@ func _get_camera_relative_direction(input_vector: Vector2) -> Vector3:
 	right.y = 0.0
 	return (right.normalized() * input_vector.x + forward.normalized() * -input_vector.y).normalized()
 
+func get_pressure_direction() -> Vector3:
+	var ball := _get_ball()
+	if ball == null:
+		return Vector3.ZERO
+	var owner_value = ball.get("possession_owner")
+	if not owner_value is Node3D:
+		return Vector3.ZERO
+	var opponent := owner_value as Node3D
+	if opponent.is_in_group(team_group):
+		return Vector3.ZERO
+	var direction := opponent.global_position - global_position
+	direction.y = 0.0
+	return direction.normalized() if direction.length_squared() > 0.001 else Vector3.ZERO
 func _get_ball() -> Node:
 	if controlled_ball == null or not is_instance_valid(controlled_ball):
 		return null
