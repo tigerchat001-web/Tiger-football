@@ -14,14 +14,19 @@ class_name TigerPlayerController
 @export_range(0.0, 1.0, 0.05) var finesse_power: float = 0.72
 @export_range(0.0, 2.0, 0.05) var chip_lift: float = 1.35
 @export var teammate_group: StringName = &"tiger_teammates"
+@export var team_group: StringName = &"team_home"
+@export_range(0.5, 3.0, 0.1) var tackle_range: float = 1.7
+@export_range(0.2, 3.0, 0.1) var tackle_cooldown: float = 1.0
 @export_range(2.0, 40.0, 1.0) var pass_assist_range: float = 24.0
 @export var controlled_ball: RigidBody3D
 @export var camera_reference: Camera3D
 
 var facing_direction: Vector3 = Vector3.FORWARD
 var can_control: bool = true
+var tackle_cooldown_remaining: float = 0.0
 
 func _physics_process(delta: float) -> void:
+	tackle_cooldown_remaining = maxf(0.0, tackle_cooldown_remaining - delta)
 	if not can_control:
 		velocity = velocity.move_toward(Vector3.ZERO, braking * delta)
 		move_and_slide()
@@ -50,6 +55,8 @@ func _physics_process(delta: float) -> void:
 		try_control_ball()
 	if Input.is_action_just_pressed("pass_ball"):
 		try_pass_to_best_teammate()
+	if Input.is_action_just_pressed("tackle"):
+		try_tackle_ball(false)
 	if Input.is_action_just_pressed("kick"):
 		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP * 1.0, &"power")
 
@@ -92,6 +99,30 @@ func try_control_ball() -> bool:
 	if global_position.distance_to(ball.global_position) > control_range:
 		return false
 	return bool(ball.call("set_possession_owner", self, Vector3(0.0, 0.22, -0.92)))
+
+func try_tackle_ball(slide_tackle: bool = false) -> bool:
+	if tackle_cooldown_remaining > 0.0:
+		return false
+	var ball := _get_ball()
+	if ball == null or not ball.has_method("set_possession_owner"):
+		return false
+	var offset: Vector3 = ball.global_position - global_position
+	offset.y = 0.0
+	var allowed_range := tackle_range * (1.35 if slide_tackle else 1.0)
+	if offset.length() > allowed_range:
+		return false
+	var current_owner: Node3D = null
+	var owner_value = ball.get("possession_owner")
+	if owner_value is Node3D:
+		current_owner = owner_value as Node3D
+	if current_owner == self:
+		return false
+	if current_owner != null and current_owner.is_in_group(team_group):
+		return false
+	if not bool(ball.call("set_possession_owner", self, Vector3(0.0, 0.22, -0.92))):
+		return false
+	tackle_cooldown_remaining = tackle_cooldown * (1.4 if slide_tackle else 1.0)
+	return true
 
 func try_pass_ball(direction: Vector3 = Vector3.ZERO) -> bool:
 	var ball := _get_ball()
