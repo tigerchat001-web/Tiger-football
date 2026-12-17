@@ -128,7 +128,7 @@ jobs:
           cp /tmp/webrtc-native/webrtc_native.gdextension addons/webrtc_native/
           cp -R /tmp/webrtc-native/lib addons/webrtc_native/
           find addons/webrtc_native -type f -print
-          godot --version | grep -E '^4\\.8'
+          godot --version | grep -E '^4[.]8'
           # First isolate the native extension in a clean, plugin-free Godot project.
           mkdir -p /tmp/webrtc-isolated/addons/webrtc_native /tmp/webrtc-isolated/tests
           cp addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc-isolated/addons/webrtc_native/
