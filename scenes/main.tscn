@@ -6,10 +6,10 @@
 [node name="TigerFootball" type="Node3D"]
 script = ExtResource("1_main")
 
-[node name="OnlineRoomLobby" parent="." instance=ExtResource("2_lobby")]
-visible = false
-
 [node name="MainMenuLayer" type="CanvasLayer" parent="."]
+
+[node name="OnlineRoomLobby" parent="MainMenuLayer" instance=ExtResource("2_lobby")]
+visible = false
 
 [node name="MainMenu" type="Control" parent="MainMenuLayer"]
 layout_mode = 3
