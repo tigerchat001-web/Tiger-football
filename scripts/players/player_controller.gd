@@ -36,6 +36,8 @@ signal aerial_action_requested(action_name: StringName)
 @export_range(1.0, 8.0, 0.1) var skill_move_impulse: float = 3.2
 @export var controlled_ball: RigidBody3D
 @export var camera_reference: Camera3D
+## `player1` uses the standard mobile/keyboard map; `player2` uses the local PvP map.
+@export_enum("player1", "player2") var input_profile: StringName = &"player1"
 
 var facing_direction: Vector3 = Vector3.FORWARD
 var can_control: bool = true
@@ -68,14 +70,14 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		_update_owned_ball_offset(false)
 		return
-	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_vector := Input.get_vector(_action_name(&"move_left"), _action_name(&"move_right"), _action_name(&"move_forward"), _action_name(&"move_back"))
 	var move_direction := _get_camera_relative_direction(input_vector)
 	var pressure_direction := get_pressure_direction()
-	var pressing := Input.is_action_pressed("pressure") and pressure_direction.length_squared() > 0.001
-	var jockeying := Input.is_action_pressed("jockey") and pressure_direction.length_squared() > 0.001
+	var pressing := _is_action_pressed("pressure") and pressure_direction.length_squared() > 0.001
+	var jockeying := _is_action_pressed("jockey") and pressure_direction.length_squared() > 0.001
 	if pressing:
 		move_direction = pressure_direction if move_direction.length_squared() < 0.001 else (move_direction + pressure_direction * pressure_assist_weight).normalized()
-	var sprinting := Input.is_action_pressed("sprint")
+	var sprinting := _is_action_pressed("sprint")
 	var shielding := _is_shielding_ball()
 	var target_speed := move_speed * (sprint_multiplier if sprinting else 1.0) * (0.58 if shielding else 1.0) * (jockey_speed_ratio if jockeying else (1.08 if pressing else 1.0))
 	var target_velocity := move_direction * target_speed
@@ -91,58 +93,73 @@ func _physics_process(delta: float) -> void:
 		if jockeying or pressing:
 			facing_direction = pressure_direction
 		rotation.y = atan2(-facing_direction.x, -facing_direction.z)
-	if Input.is_action_just_pressed("control_ball"):
+	if _is_action_just_pressed("control_ball"):
 		try_control_ball()
-	if Input.is_action_just_pressed("pass_ball"):
+	if _is_action_just_pressed("pass_ball"):
 		pass_charge_seconds = 0.0
-	if Input.is_action_pressed("pass_ball"):
+	if _is_action_pressed("pass_ball"):
 		pass_charge_seconds = minf(max_control_charge_seconds, pass_charge_seconds + delta)
-	if Input.is_action_just_released("pass_ball"):
+	if _is_action_just_released("pass_ball"):
 		try_pass_to_best_teammate(pass_charge_seconds / max_control_charge_seconds)
 		pass_charge_seconds = 0.0
-	if Input.is_action_just_pressed("pass_through"):
+	if _is_action_just_pressed("pass_through"):
 		try_through_pass(false)
-	if Input.is_action_just_pressed("pass_lofted_through"):
+	if _is_action_just_pressed("pass_lofted_through"):
 		try_through_pass(true)
-	if Input.is_action_just_pressed("one_two"):
+	if _is_action_just_pressed("one_two"):
 		try_one_two_pass()
-	if Input.is_action_just_pressed("skill_feint"):
+	if _is_action_just_pressed("skill_feint"):
 		try_skill_move(&"body_feint")
-	if Input.is_action_just_pressed("skill_stepover"):
+	if _is_action_just_pressed("skill_stepover"):
 		try_skill_move(&"stepover")
-	if Input.is_action_just_pressed("skill_roulette"):
+	if _is_action_just_pressed("skill_roulette"):
 		try_skill_move(&"roulette")
-	if Input.is_action_just_pressed("pass_lofted"):
+	if _is_action_just_pressed("pass_lofted"):
 		try_pass_ball(facing_direction, &"lofted")
-	if Input.is_action_just_pressed("pass_driven"):
+	if _is_action_just_pressed("pass_driven"):
 		try_pass_ball(facing_direction, &"driven")
-	if Input.is_action_just_pressed("cross_ball"):
+	if _is_action_just_pressed("cross_ball"):
 		try_cross_ball()
-	if Input.is_action_just_pressed("tackle"):
+	if _is_action_just_pressed("tackle"):
 		try_tackle_ball(false)
-	if Input.is_action_just_pressed("slide_tackle"):
+	if _is_action_just_pressed("slide_tackle"):
 		try_tackle_ball(true)
-	if Input.is_action_just_pressed("call_second_defender"):
+	if _is_action_just_pressed("call_second_defender"):
 		call_second_defender()
-	if Input.is_action_just_pressed("switch_player"):
+	if _is_action_just_pressed("switch_player"):
 		player_switch_requested.emit()
-	if Input.is_action_just_pressed("kick"):
+	if _is_action_just_pressed("kick"):
 		shot_charge_seconds = 0.0
-	if Input.is_action_pressed("kick"):
+	if _is_action_pressed("kick"):
 		shot_charge_seconds = minf(max_control_charge_seconds, shot_charge_seconds + delta)
-	if Input.is_action_just_released("kick"):
+	if _is_action_just_released("kick"):
 		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP, &"power", 0.5 + 0.5 * shot_charge_seconds / max_control_charge_seconds)
 		shot_charge_seconds = 0.0
-	if Input.is_action_just_pressed("finesse_shot"):
+	if _is_action_just_pressed("finesse_shot"):
 		try_shoot_ball(global_position + facing_direction * 18.0, &"finesse")
-	if Input.is_action_just_pressed("chip_shot"):
+	if _is_action_just_pressed("chip_shot"):
 		try_shoot_ball(global_position + facing_direction * 18.0 + Vector3.UP * 5.0, &"chip")
-	if Input.is_action_just_pressed("volley_shot"):
+	if _is_action_just_pressed("volley_shot"):
 		try_volley_shot(global_position + facing_direction * 18.0 + Vector3.UP * 0.2)
-	if Input.is_action_just_pressed("header_shot"):
+	if _is_action_just_pressed("header_shot"):
 		try_header_shot(global_position + facing_direction * 18.0 + Vector3.UP * 0.8)
 	move_and_slide()
 	_update_owned_ball_offset(sprinting)
+
+
+func _action_name(action: StringName) -> StringName:
+	if input_profile == &"player2":
+		return StringName("p2_" + String(action))
+	return action
+
+func _is_action_pressed(action: StringName) -> bool:
+	return Input.is_action_pressed(_action_name(action))
+
+func _is_action_just_pressed(action: StringName) -> bool:
+	return Input.is_action_just_pressed(_action_name(action))
+
+func _is_action_just_released(action: StringName) -> bool:
+	return Input.is_action_just_released(_action_name(action))
 
 func _get_camera_relative_direction(input_vector: Vector2) -> Vector3:
 	if input_vector.length_squared() < 0.001:
@@ -175,7 +192,7 @@ func _get_ball() -> Node:
 
 func _is_shielding_ball() -> bool:
 	var ball := _get_ball()
-	return ball != null and ball.has_method("is_possessed_by") and bool(ball.call("is_possessed_by", self)) and Input.is_action_pressed("shield_ball")
+	return ball != null and ball.has_method("is_possessed_by") and bool(ball.call("is_possessed_by", self)) and _is_action_pressed("shield_ball")
 
 func _update_owned_ball_offset(sprinting: bool) -> void:
 	var ball := _get_ball()
