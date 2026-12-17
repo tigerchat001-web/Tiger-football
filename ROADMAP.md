@@ -152,3 +152,5 @@ docs/
 - Added an ENet two-device session transport in `scripts/network/online_session.gd`: host/join/leave, host peer 1, one remote opponent, team assignment, bounded input-intent packets, replay/rate checks, and server-to-client snapshot transport.
 - Added `docs/ONLINE_PVP.md` documenting the authority model, LAN-first testing, security rules, and remaining blockers.
 - Important: this is networking transport only. It is not yet connected to player/ball simulation or a match scene. No matchmaking, relay/NAT traversal, authentication, prediction/reconciliation, reconnect flow, Android two-device evidence, or playable online match is complete.
+
+- Added `TigerOnlineMatchBridge` and remote-input support in `TigerPlayerController`: the host applies the remote player's input and publishes player/ball snapshots; a complete match scene still needs to provide the bridge's references. Snapshot interpolation, authoritative goal/clock integration, matchmaking and two-device tests remain outstanding.
