@@ -23,7 +23,9 @@ const BUTTONS := [
 	{"id": "loft", "action": "pass_lofted", "label": "LOFT", "p": Vector2(0.61, 0.28)},
 	{"id": "drive", "action": "pass_driven", "label": "DRIVE", "p": Vector2(0.55, 0.40)},
 	{"id": "finesse", "action": "finesse_shot", "label": "FINESSE", "p": Vector2(0.77, 0.28)},
-	{"id": "chip", "action": "chip_shot", "label": "CHIP", "p": Vector2(0.93, 0.31)}
+	{"id": "chip", "action": "chip_shot", "label": "CHIP", "p": Vector2(0.93, 0.31)},
+	{"id": "step", "action": "skill_stepover", "label": "STEP", "p": Vector2(0.43, 0.56)},
+	{"id": "spin", "action": "skill_roulette", "label": "TURN", "p": Vector2(0.43, 0.43)}
 ]
 
 var _stick_touch: int = -999
