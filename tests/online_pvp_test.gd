@@ -2,6 +2,7 @@ extends SceneTree
 
 const OnlineSession = preload("res://scripts/network/online_session.gd")
 const PlayerController = preload("res://scripts/players/player_controller.gd")
+const BallBody = preload("res://scripts/ball/ball_body.gd")
 const RoomCode = preload("res://scripts/network/room_code.gd")
 const RoomPeer = preload("res://scripts/network/online_room_peer.gd")
 const RoomLobbyScene = preload("res://scenes/ui/online_room_lobby.tscn")
@@ -83,7 +84,7 @@ func _test_online_test_match_scene() -> void:
 	root.add_child(match_scene)
 	_check(match_scene.get_node_or_null("HomePlayer") is PlayerController, "online test match contains a home player controller")
 	_check(match_scene.get_node_or_null("AwayPlayer") is PlayerController, "online test match contains an away player controller")
-	_check(match_scene.get_node_or_null("Ball") is TigerBallBody, "online test match contains the football physics body")
+	_check(match_scene.get_node_or_null("Ball") is BallBody, "online test match contains the football physics body")
 	var room_peer := RoomPeer.new()
 	root.add_child(room_peer)
 	_check(match_scene.setup_online_room(room_peer), "online test match binds a room peer to player and ball nodes")
