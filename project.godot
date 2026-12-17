@@ -63,3 +63,44 @@ tackle={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":67)]
 }
+
+pass_through={
+"deadzone": 0.2,
+"events": []
+}
+pass_lofted={
+"deadzone": 0.2,
+"events": []
+}
+pass_driven={
+"deadzone": 0.2,
+"events": []
+}
+cross_ball={
+"deadzone": 0.2,
+"events": []
+}
+slide_tackle={
+"deadzone": 0.2,
+"events": []
+}
+call_second_defender={
+"deadzone": 0.2,
+"events": []
+}
+finesse_shot={
+"deadzone": 0.2,
+"events": []
+}
+chip_shot={
+"deadzone": 0.2,
+"events": []
+}
+switch_player={
+"deadzone": 0.2,
+"events": []
+}
+pressure={
+"deadzone": 0.2,
+"events": []
+}
