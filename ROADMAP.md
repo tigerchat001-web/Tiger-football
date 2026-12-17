@@ -8,7 +8,7 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Do not present primitive meshes, boxes, capsules, or generated geometry as finished player, stadium, vehicle, equipment, or environment models.
 - Production visual assets must be individually authored 3D mesh assets (prefer GLB/glTF) or carefully assembled scenes built from authored meshes. Import and configure them in Godot.
 - Godot is the runtime, scene, material, animation, physics, UI, and integration environment. Its primitive meshes remain acceptable for collision shapes, physics helpers, greyboxing, and temporary tests only.
-- Complex mesh authoring may require a dedicated mesh-authoring application; this does not change Godot 4.8 as the game engine. Never silently substitute primitive/procedural models for authored assets.
+- The owner has specified a Godot-only authoring workflow. Build and manage assets inside Godot 4.8 using its editor, mesh resources, and project-specific editor tools; do not switch to Blender or another external DCC without renewed permission.\n- Godot is not a full sculpting/retopology suite. If a required high-detail organic model cannot be authored to the agreed quality with the available in-engine tools, record that capability gap honestly and request a decision; never disguise a primitive/procedural stand-in as a finished model.
 
 ## Current verified baseline
 - Repository: `tigerchat001-web/Tiger-football`
@@ -25,7 +25,7 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Add project structure, naming conventions, import settings, asset manifest, license register, and CI validation.
 - Definition of done: clean checkout opens in Godot 4.8; project parses; CI records engine version and validation output; no unverified success claims.
 
-### M1 — Football field and stadium environment
+### M1 — Football field and stadium environment\n- Author and save the first asset batch inside the Godot project; use the TIGER Asset Audit dock as a structural gate before visual review.
 - Replace the greybox pitch with authored, correctly scaled pitch geometry and high-quality PBR surfaces.
 - Add line markings, goals, nets, corner flags, benches, tunnel, stadium stands, roof, floodlights, scoreboards, advertising boards with original placeholder-free artwork, and crowd sections.
 - Build day/night lighting presets and atmosphere.
