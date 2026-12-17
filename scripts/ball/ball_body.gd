@@ -15,6 +15,7 @@ var possession_owner: Node3D
 var possession_offset: Vector3 = Vector3(0.0, 0.25, -1.05)
 
 func _ready() -> void:
+	add_to_group("tiger_ball")
 	continuous_cd = true
 	can_sleep = false
 	linear_damp = 0.18
