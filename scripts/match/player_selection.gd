@@ -22,8 +22,6 @@ func refresh_players() -> void:
 			_players.append(player)
 			if not player.player_switch_requested.is_connected(_on_player_switch_requested):
 				player.player_switch_requested.connect(_on_player_switch_requested)
-			if not player.pressure_requested.is_connected(_on_pressure_requested):
-				player.pressure_requested.connect(_on_pressure_requested)
 	if active_player != null and not _players.has(active_player):
 		active_player = null
 	if active_player == null and not _players.is_empty():
@@ -63,5 +61,3 @@ func request_second_defender() -> bool:
 func _on_player_switch_requested() -> void:
 	switch_to_nearest_player()
 
-func _on_pressure_requested() -> void:
-	request_second_defender()
