@@ -38,3 +38,6 @@ jobs:
 
       - name: Launch main scene headlessly
         run: godot --headless --path . --quit-after 3
+
+      - name: Run match lifecycle regression tests
+        run: godot --headless --path . --script res://tests/match_system_test.gd
