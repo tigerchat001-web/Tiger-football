@@ -63,3 +63,13 @@ The signaling service must never accept or broadcast gameplay authority such as 
 
 - The bridge now rejects duplicate, zero, and out-of-order host snapshots using a monotonic sequence guard, and rejects non-finite player rotations. The active greybox displays a connection-lost warning when its peer disconnects.
 - [Latest Godot 4.8 + signaling CI run #355](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50113999613) passed, including the additional snapshot ordering and connection-loss regression tests.
+
+## WebRTC native extension dependency
+
+The official `godotengine/webrtc-native` release `1.2.2-stable` states compatibility with Godot 4.3+ and provides Android ARM64 release/debug libraries. Its release asset SHA-256 is:
+
+`98e9446921740d995bd9ca1be48798dc3c2ceed51e044a25ce18b3cff11f56e5`
+
+Install the `godot-extension-webrtc_native.zip` from the [official 1.2.2-stable release](https://github.com/godotengine/webrtc-native/releases/tag/1.2.2-stable) by extracting it into the Godot project root. The expected addon path is `addons/webrtc_native/webrtc_native.gdextension`, with Android ARM64 library `addons/webrtc_native/lib/libwebrtc_native.android.template_release.arm64.so`. Keep this generated third-party binary folder out of Git; `.gitignore` excludes it.
+
+The CI runner returned HTTP 404 for both the release-download URL and the GitHub release-asset API URL, so the binary is **not** currently installed or verified in CI. Do not treat the Android WebRTC dependency as completed until the official asset can be downloaded, checksum-verified, loaded by Godot 4.8, and included in an Android export.
