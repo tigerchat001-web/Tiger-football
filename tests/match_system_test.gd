@@ -22,6 +22,7 @@ func _run_tests() -> void:
 	await _test_ball_and_player()
 	await _test_teammate_pass_and_shot_profiles()
 	await _test_tackling_and_team_rules()
+	await _test_goalkeeper_saves()
 	if failures == 0:
 		print("TIGER FOOTBALL FOUNDATION TESTS: ALL PASSED")
 		quit(0)
@@ -63,6 +64,30 @@ func _test_match_lifecycle() -> void:
 	_check(state.home_score == 1 and state.away_score == 1, "final score is preserved")
 	state.queue_free()
 	flow.queue_free()
+
+func _test_goalkeeper_saves() -> void:
+	var keeper = load("res://scripts/players/goalkeeper_controller.gd").new()
+	root.add_child(keeper)
+	var slow_ball = BallBody.new()
+	root.add_child(slow_ball)
+	slow_ball.global_position = Vector3(0.0, 0.0, -1.0)
+	slow_ball.linear_velocity = Vector3(0.0, 0.0, 4.0)
+	_check(keeper.try_save_ball(slow_ball) == &"caught", "goalkeeper catches a reachable slow shot")
+	_check(slow_ball.is_possessed_by(keeper), "caught ball is owned by goalkeeper")
+	_check(keeper.try_save_ball(slow_ball) == &"missed", "goalkeeper cooldown blocks repeated save")
+	slow_ball.stop_ball()
+	slow_ball.global_position = Vector3(0.0, 0.0, -1.0)
+	slow_ball.linear_velocity = Vector3(0.0, 0.0, 14.0)
+	_check(keeper.try_save_ball(slow_ball) == &"parried", "goalkeeper parries a high-speed shot")
+	_check(slow_ball.linear_velocity.z < 0.0, "parry redirects ball away from goal")
+	var distant_ball = BallBody.new()
+	root.add_child(distant_ball)
+	distant_ball.global_position = Vector3(0.0, 0.0, -10.0)
+	distant_ball.linear_velocity = Vector3(0.0, 0.0, 8.0)
+	_check(keeper.try_save_ball(distant_ball) == &"missed", "goalkeeper cannot save outside reach")
+	keeper.queue_free()
+	slow_ball.queue_free()
+	distant_ball.queue_free()
 
 func _test_tackling_and_team_rules() -> void:
 	var ball = BallBody.new()
