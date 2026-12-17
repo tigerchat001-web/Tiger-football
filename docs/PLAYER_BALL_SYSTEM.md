@@ -34,7 +34,7 @@ The pass and shot APIs require possession; players cannot remotely pass or shoot
 These are development keyboard bindings only. Android release still requires virtual touch controls, input remapping, and real-device testing.
 
 ## Automated checks
-The Godot 4.8 CI suite covers match lifecycle, ball kick validation, physical impulse, ball reset, possession acquisition, possession ownership, pass release and movement, assisted teammate selection, power/finesse/chip shot profiles, shot movement, and interaction range. These checks passed in [GitHub Actions run #52](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50067973769) on 17 December 2026.
+The Godot 4.8 CI suite covers match lifecycle, ball kick validation, physical impulse, ball reset, possession acquisition, possession ownership, pass release and movement, assisted teammate selection, power/finesse/chip shot profiles, shot movement, and interaction range. These checks passed in [GitHub Actions run #60](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50070328322) on 17 December 2026.
 
 Run locally:
 ```sh
