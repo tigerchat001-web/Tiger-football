@@ -51,3 +51,14 @@ test("creates a two-player room and relays signaling only", async t => {
   guest.send(JSON.stringify({ type: "goal", room_code: created.room_code, room_token: joined.room_token, score: 99 }));
   assert.equal((await nextMessage(guest)).type, "error");
 });
+
+test("health endpoint reports signaling service status", async t => {
+  const app = createSignalingServer();
+  const address = await app.listen();
+  t.after(() => app.close());
+  const response = await fetch("http://127.0.0.1:" + address.port + "/healthz");
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.rooms, 0);
+});
