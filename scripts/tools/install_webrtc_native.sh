@@ -16,7 +16,7 @@ fi
 TMP_ZIP="$(mktemp)"
 trap 'rm -f "$TMP_ZIP"' EXIT
 mkdir -p "$ROOT_DIR/addons"
-curl --fail --location --retry 3 --retry-delay 2 -H "Accept: application/octet-stream" -H "X-GitHub-Api-Version: 2022-11-28" "$URL" --output "$TMP_ZIP"
+curl --fail --location --retry 3 --retry-delay 2 -H "Authorization: Bearer ${GITHUB_TOKEN:?GITHUB_TOKEN is required to download the pinned release asset}" -H "Accept: application/octet-stream" -H "X-GitHub-Api-Version: 2022-11-28" "$URL" --output "$TMP_ZIP"
 echo "$SHA256  $TMP_ZIP" | sha256sum --check --status
 
 rm -rf "$ADDON_DIR"
