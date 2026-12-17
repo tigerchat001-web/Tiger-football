@@ -172,4 +172,4 @@ p2_pass_lofted_through={"deadzone": 0.2, "events": [Object(InputEventKey,"physic
 p2_jockey={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":54)]}
 
 [tiger_football]
-online/signaling_url=""
+online/signaling_url="wss://tiger-football-room-signaling.onrender.com/signal"
