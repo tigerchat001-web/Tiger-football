@@ -104,6 +104,8 @@ func _valid_configuration() -> bool:
 	return true
 
 func _connect_signaling(first_message: Dictionary) -> Error:
+	_pending_first_message = first_message
+	_pending_message_sent = false
 	var result := _socket.connect_to_url(signaling_url)
 	if result != OK:
 		status_changed.emit(&"error", "Could not start secure signaling connection (error %d)." % result)
@@ -172,6 +174,7 @@ func _handle_signaling_packet(bytes: PackedByteArray) -> void:
 		"answer":
 			_rtc.set_remote_description("answer", str(message.get("sdp", "")))
 		"ice_candidate":
+			_start_webrtc()
 			_rtc.add_ice_candidate(str(message.get("media", "")), int(message.get("index", 0)), str(message.get("candidate", "")))
 		"peer_left", "room_expired", "room_full", "error":
 			status_changed.emit(&"error", str(message.get("message", kind)))
