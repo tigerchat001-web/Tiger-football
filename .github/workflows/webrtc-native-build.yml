@@ -128,7 +128,23 @@ jobs:
           cp /tmp/webrtc-native/webrtc_native.gdextension addons/webrtc_native/
           cp -R /tmp/webrtc-native/lib addons/webrtc_native/
           find addons/webrtc_native -type f -print
-          godot --version | grep -E '^4\.8'
+          godot --version | grep -E '^4\\.8'
+          # First isolate the native extension in a clean, plugin-free Godot project.
+          mkdir -p /tmp/webrtc-isolated/addons/webrtc_native /tmp/webrtc-isolated/tests
+          cp addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc-isolated/addons/webrtc_native/
+          cp -R addons/webrtc_native/lib /tmp/webrtc-isolated/addons/webrtc_native/
+          cp tests/webrtc_extension_smoke_test.gd /tmp/webrtc-isolated/tests/
+          printf '[application]\\nconfig/name="WebRTC isolated smoke"\\n' > /tmp/webrtc-isolated/project.godot
+          godot --headless --editor --path /tmp/webrtc-isolated --quit
+          godot --headless --path /tmp/webrtc-isolated --script res://tests/webrtc_extension_smoke_test.gd
+          # Then isolate the project/editor plugins from the extension.
+          mv addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc_native.gdextension.disabled
+          cp project.godot /tmp/tiger-project.godot
+          sed -i 's/enabled=PackedStringArray("res:\/\/addons\/tiger_asset_audit\/plugin.cfg")/enabled=PackedStringArray()/' project.godot
+          godot --headless --editor --path . --quit
+          mv /tmp/tiger-project.godot project.godot
+          mv /tmp/webrtc_native.gdextension.disabled addons/webrtc_native/webrtc_native.gdextension
+          # Finally validate the full project with the extension and plugins enabled.
           godot --headless --editor --path . --quit
           godot --headless --path . --script res://tests/webrtc_extension_smoke_test.gd
           godot --headless --path . --quit-after 3
