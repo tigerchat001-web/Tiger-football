@@ -31,6 +31,7 @@ jobs:
 
       - name: Install Android NDK
         if: matrix.ndk
+        id: setup-ndk
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r28b
@@ -52,7 +53,7 @@ jobs:
         if: matrix.platform == 'android'
         working-directory: third_party/webrtc-native
         env:
-          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_HOME }}
+          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           test -n "$ANDROID_NDK_ROOT"
           test -d "$ANDROID_NDK_ROOT"
