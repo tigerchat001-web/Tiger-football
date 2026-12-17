@@ -513,7 +513,7 @@ func _try_aerial_strike(target_position: Vector3, action_name: StringName, minim
 	var owner_value = ball.get("possession_owner")
 	if owner_value is Node3D and owner_value != self:
 		return false
-	var direction := target_position - ball.global_position
+	var direction: Vector3 = target_position - ball.global_position
 	if direction.length_squared() < 0.001:
 		return false
 	var success := bool(ball.call("apply_kick_profile", direction.normalized(), shot_power * (0.9 if action_name == &"volley" else 0.72), lift, Vector3.UP, spin))
