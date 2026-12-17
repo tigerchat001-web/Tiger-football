@@ -1,0 +1,84 @@
+name: Build official WebRTC native extension
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "development/**"
+    paths:
+      - ".github/workflows/webrtc-native-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build WebRTC native (${{ matrix.platform }} / ${{ matrix.arch }})
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            arch: arm64
+            ndk: true
+          - platform: linux
+            arch: x86_64
+            ndk: false
+    steps:
+      - name: Checkout TIGER FOOTBALL
+        uses: actions/checkout@v4
+
+      - name: Install Android NDK
+        if: matrix.ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28b
+          link-to-sdk: true
+
+      - name: Checkout official WebRTC native source and pinned submodules
+        run: |
+          git clone --branch 1.2.2-stable --depth 1 --recurse-submodules \
+            https://github.com/godotengine/webrtc-native.git third_party/webrtc-native
+          git -C third_party/webrtc-native submodule status --recursive
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build pkg-config
+          python -m pip install --upgrade pip scons
+
+      - name: Build official Android ARM64 release extension
+        if: matrix.platform == 'android'
+        working-directory: third_party/webrtc-native
+        env:
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_HOME }}
+        run: |
+          test -n "$ANDROID_NDK_ROOT"
+          test -d "$ANDROID_NDK_ROOT"
+          scons platform=android arch=arm64 target=template_release godot_version=4 --jobs=2
+
+      - name: Build official Linux x86_64 release extension
+        if: matrix.platform == 'linux'
+        working-directory: third_party/webrtc-native
+        run: |
+          scons platform=linux arch=x86_64 target=template_release godot_version=4 --jobs=2
+
+      - name: Verify expected extension outputs
+        working-directory: third_party/webrtc-native
+        run: |
+          test -f bin/extension/addons/webrtc_native/webrtc_native.gdextension
+          find bin/extension/addons/webrtc_native -maxdepth 3 -type f -print
+          if [ "${{ matrix.platform }}" = "android" ]; then
+            test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_release.arm64.so
+          else
+            test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so
+          fi
+
+      - name: Upload built extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: webrtc-native-1.2.2-${{ matrix.platform }}-${{ matrix.arch }}
+          path: third_party/webrtc-native/bin/extension/addons/webrtc_native/
+          if-no-files-found: error
+          retention-days: 14
