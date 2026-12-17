@@ -27,6 +27,7 @@ func _setup_navigation() -> void:
 	exit_button.pressed.connect(_on_exit_pressed)
 	online_lobby.back_requested.connect(_on_lobby_back_requested)
 	online_lobby.room_peer.peer_connected.connect(_on_online_peer_connected)
+	online_lobby.room_peer.peer_disconnected.connect(_on_online_peer_disconnected)
 	var endpoint := str(ProjectSettings.get_setting("tiger_football/online/signaling_url", ""))
 	if endpoint.is_empty():
 		menu_status.text = "Room-code PvP is prepared. Configure a secure WSS signaling URL to play online."
@@ -55,6 +56,10 @@ func _on_online_peer_connected() -> void:
 		return
 	main_menu.hide()
 	online_lobby.hide()
+
+func _on_online_peer_disconnected() -> void:
+	if active_online_match != null and is_instance_valid(active_online_match):
+		active_online_match.show_connection_lost()
 
 func _on_online_test_match_leave() -> void:
 	if online_lobby.room_peer != null:
