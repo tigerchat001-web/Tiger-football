@@ -1,6 +1,8 @@
 extends Control
 class_name TigerOnlineRoomLobby
 
+signal back_requested
+
 ## Reusable room-code lobby. Assign a deployed WSS endpoint before enabling
 ## internet matchmaking; this scene does not fabricate local/offline rooms.
 
@@ -14,13 +16,17 @@ class_name TigerOnlineRoomLobby
 @onready var join_button: Button = $Center/Panel/Margin/VBox/JoinRow/JoinRoomButton
 @onready var leave_button: Button = $Center/Panel/Margin/VBox/LeaveRoomButton
 @onready var copy_button: Button = $Center/Panel/Margin/VBox/CopyRoomCodeButton
+@onready var back_button: Button = $Center/Panel/Margin/VBox/BackButton
 
 func _ready() -> void:
+	if signaling_endpoint.strip_edges().is_empty():
+		signaling_endpoint = str(ProjectSettings.get_setting("tiger_football/online/signaling_url", ""))
 	room_peer.signaling_url = signaling_endpoint.strip_edges()
 	create_button.pressed.connect(_on_create_pressed)
 	join_button.pressed.connect(_on_join_pressed)
 	leave_button.pressed.connect(_on_leave_pressed)
 	copy_button.pressed.connect(_on_copy_pressed)
+	back_button.pressed.connect(_on_back_pressed)
 	room_peer.status_changed.connect(_on_status_changed)
 	room_peer.room_created.connect(_on_room_ready)
 	room_peer.room_joined.connect(_on_room_ready)
@@ -69,3 +75,6 @@ func _on_room_ready(code: String) -> void:
 
 func _on_peer_connected() -> void:
 	status_label.text = "Opponent connected. Direct WebRTC link is ready."
+
+func _on_back_pressed() -> void:
+	back_requested.emit()
