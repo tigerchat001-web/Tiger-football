@@ -51,3 +51,6 @@ The signaling service must never accept or broadcast gameplay authority such as 
 - Both devices exchange gameplay traffic peer-to-peer; signaling logs contain negotiation only, not match-state traffic.
 - Test restrictive NAT with TURN fallback, packet loss, latency, app background/resume, host disconnect, guest disconnect, and room expiry.
 - Complete a full match with synchronized score, clock, goals, and result on two real Android phones.
+
+- The project main scene now exposes an Online PvP menu entry that opens the room-code lobby and returns to the menu. The WSS URL is read from the project setting `tiger_football/online/signaling_url`; it is intentionally empty until a real secure endpoint is deployed.
+- CI reports that no default WebRTC extension is configured in its headless Godot runtime. The Godot WebRTC API scripts can parse, but a compatible WebRTC native extension/plugin must be packaged and verified for the actual Android export before peer connections can work on phones.
