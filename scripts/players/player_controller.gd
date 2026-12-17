@@ -390,12 +390,12 @@ func try_shoot_ball(target_position: Vector3, shot_type: StringName = &"power", 
 	var spin_strength := 0.12
 	match shot_type:
 		&"finesse":
-			power = finesse_power
+			power = finesse_power * clampf(power_scale, 0.25, 1.5)
 			lift = 0.42
 			spin_axis = Vector3.UP + Vector3(0.0, 0.0, 1.0)
 			spin_strength = 0.75
 		&"chip":
-			power = shot_power * 0.72
+			power = shot_power * 0.72 * clampf(power_scale, 0.25, 1.5)
 			lift = chip_lift
 			spin_strength = 0.08
 		&"power":
