@@ -104,3 +104,11 @@ pressure={
 "deadzone": 0.2,
 "events": []
 }
+one_two={
+"deadzone": 0.2,
+"events": []
+}
+skill_feint={
+"deadzone": 0.2,
+"events": []
+}
