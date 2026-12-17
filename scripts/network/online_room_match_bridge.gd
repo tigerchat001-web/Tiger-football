@@ -37,12 +37,30 @@ var _last_input_sequence := 0
 var _last_input_time_ms := 0
 
 func _ready() -> void:
+	if room_peer != null:
+		_bind_peer_signals()
+		if room_peer.is_data_channel_open():
+			_configure_match()
+
+func bind_match(peer: TigerOnlineRoomPeer, home: TigerPlayerController, away: TigerPlayerController, match_ball: RigidBody3D) -> bool:
+	if peer == null or home == null or away == null or match_ball == null:
+		return false
+	room_peer = peer
+	home_player = home
+	away_player = away
+	ball = match_ball
+	_bind_peer_signals()
+	if room_peer.is_data_channel_open():
+		return _configure_match()
+	return true
+
+func _bind_peer_signals() -> void:
 	if room_peer == null:
 		return
-	room_peer.peer_connected.connect(_on_peer_connected)
-	room_peer.gameplay_packet_received.connect(_on_gameplay_packet_received)
-	if room_peer.is_data_channel_open():
-		_configure_match()
+	if not room_peer.peer_connected.is_connected(_on_peer_connected):
+		room_peer.peer_connected.connect(_on_peer_connected)
+	if not room_peer.gameplay_packet_received.is_connected(_on_gameplay_packet_received):
+		room_peer.gameplay_packet_received.connect(_on_gameplay_packet_received)
 
 func _physics_process(delta: float) -> void:
 	if not _configured or room_peer == null or not room_peer.is_data_channel_open():
