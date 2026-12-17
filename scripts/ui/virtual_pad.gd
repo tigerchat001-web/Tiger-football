@@ -22,8 +22,8 @@ const BUTTONS := [
 var _stick_touch: int = -999
 var _stick_vector := Vector2.ZERO
 var _button_touches: Dictionary = {}
+var _action_touch_counts: Dictionary = {}
 var _mouse_stick := false
-var _mouse_buttons: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -66,9 +66,7 @@ func _handle_press(pointer_id: int, point: Vector2) -> void:
 		return
 	var action: StringName = StringName(button.action)
 	_button_touches[pointer_id] = action
-	if pointer_id == -1:
-		_mouse_buttons[pointer_id] = action
-	Input.action_press(action)
+	_press_action(action)
 	queue_redraw()
 
 func _handle_release(pointer_id: int) -> void:
@@ -80,7 +78,7 @@ func _handle_release(pointer_id: int) -> void:
 	if _button_touches.has(pointer_id):
 		var action: StringName = _button_touches[pointer_id]
 		_button_touches.erase(pointer_id)
-		Input.action_release(action)
+		_release_action(action)
 	queue_redraw()
 
 func _update_button_drag(pointer_id: int, point: Vector2) -> void:
@@ -89,12 +87,26 @@ func _update_button_drag(pointer_id: int, point: Vector2) -> void:
 	var old_action: StringName = _button_touches[pointer_id]
 	if old_action == next_action:
 		return
-	Input.action_release(old_action)
+	_release_action(old_action)
 	if next_action != &"":
-		Input.action_press(next_action)
+		_press_action(next_action)
 		_button_touches[pointer_id] = next_action
 	else:
 		_button_touches.erase(pointer_id)
+
+func _press_action(action: StringName) -> void:
+	var count: int = int(_action_touch_counts.get(action, 0))
+	_action_touch_counts[action] = count + 1
+	if count == 0:
+		Input.action_press(action)
+
+func _release_action(action: StringName) -> void:
+	var count: int = int(_action_touch_counts.get(action, 0))
+	if count <= 1:
+		_action_touch_counts.erase(action)
+		Input.action_release(action)
+	else:
+		_action_touch_counts[action] = count - 1
 
 func _update_stick(point: Vector2) -> void:
 	var center := Vector2(size.x * 0.19, size.y * 0.78)
@@ -146,8 +158,9 @@ func _draw() -> void:
 		draw_string(font, center + Vector2(-text_size.x * 0.5, font_size * 0.35), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
 
 func release_all_controls() -> void:
-	for action in _button_touches.values():
+	for action in _action_touch_counts.keys():
 		Input.action_release(action)
+	_action_touch_counts.clear()
 	_button_touches.clear()
 	_stick_touch = -999
 	_stick_vector = Vector2.ZERO
