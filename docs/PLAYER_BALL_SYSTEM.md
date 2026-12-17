@@ -18,23 +18,23 @@ Attach `TigerPlayerController` to a `CharacterBody3D` with an authored player ch
 
 Ball actions:
 - `try_control_ball()`: acquire possession only inside `control_range`.
-- `try_pass_ball(direction)`: release a possessed ball with lower pass power.
-- `try_shoot_ball(target_position)`: release a possessed ball toward a target with shot power.
+- `try_pass_ball(direction)`: release a possessed ball with lower pass power. `try_pass_to_best_teammate()` chooses a forward teammate from the configured `tiger_teammates` group using distance and facing alignment.
+- `try_shoot_ball(target_position, shot_type)`: release a possessed ball toward a target using `power`, `finesse`, or `chip` profiles.
 - `try_kick_ball()`: retained as a compatibility interaction for earlier test scenes.
 
-The pass and shot APIs require possession; players cannot remotely pass or shoot a ball owned by another player.
+The pass and shot APIs require possession; players cannot remotely pass or shoot a ball owned by another player. While carrying the ball, the controller adjusts its dribble distance with player speed and sprint state.
 
 ## Development keyboard inputs
 - WASD: move.
 - Shift: sprint.
 - E: attempt to control the ball.
-- Q: pass while in possession.
-- Space: shoot toward the current facing direction.
+- Q: pass to the best eligible forward teammate in the `tiger_teammates` group (falls back to no action if no teammate qualifies).
+- Space: power shot toward the current facing direction. The script also exposes finesse and chip shot profiles for future touch controls.
 
 These are development keyboard bindings only. Android release still requires virtual touch controls, input remapping, and real-device testing.
 
 ## Automated checks
-The Godot 4.8 CI suite covers match lifecycle, ball kick validation, physical impulse, ball reset, possession acquisition, possession ownership, pass release and movement, shot release and movement, and interaction range. These checks passed in [GitHub Actions run #52](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50067973769) on 17 December 2026.
+The Godot 4.8 CI suite covers match lifecycle, ball kick validation, physical impulse, ball reset, possession acquisition, possession ownership, pass release and movement, assisted teammate selection, power/finesse/chip shot profiles, shot movement, and interaction range. These checks passed in [GitHub Actions run #52](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50067973769) on 17 December 2026.
 
 Run locally:
 ```sh
