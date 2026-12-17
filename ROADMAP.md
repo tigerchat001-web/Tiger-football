@@ -8,7 +8,8 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Do not present primitive meshes, boxes, capsules, or generated geometry as finished player, stadium, vehicle, equipment, or environment models.
 - Production visual assets must be individually authored 3D mesh assets (prefer GLB/glTF) or carefully assembled scenes built from authored meshes. Import and configure them in Godot.
 - Godot is the runtime, scene, material, animation, physics, UI, and integration environment. Its primitive meshes remain acceptable for collision shapes, physics helpers, greyboxing, and temporary tests only.
-- The owner has specified a Godot-only authoring workflow. Build and manage assets inside Godot 4.8 using its editor, mesh resources, and project-specific editor tools; do not switch to Blender or another external DCC without renewed permission.\n- Godot is not a full sculpting/retopology suite. If a required high-detail organic model cannot be authored to the agreed quality with the available in-engine tools, record that capability gap honestly and request a decision; never disguise a primitive/procedural stand-in as a finished model.
+- The owner has specified a Godot-only authoring workflow. Build and manage assets inside Godot 4.8 using its editor, mesh resources, and project-specific editor tools; do not switch to Blender or another external DCC without renewed permission.
+- Godot is not a full sculpting/retopology suite. If a required high-detail organic model cannot be authored to the agreed quality with the available in-engine tools, record that capability gap honestly and request a decision; never disguise a primitive/procedural stand-in as a finished model.
 
 ## Current verified baseline
 - Repository: `tigerchat001-web/Tiger-football`
@@ -16,7 +17,7 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Foundation work is on `development/godot-4.8-foundation`, proposed in Draft PR #1.
 - The current foundation scene is a technical greybox, not a production-ready football pitch or asset set.
 - Godot 4.8 project import, main-scene headless launch, match lifecycle, ball impulse/reset, and player-ball range regression tests passed in GitHub Actions for commit `77081f084ceca57fe9153cfc9d109067b745a791`.
-- The player controller and ball physics scripts now exist, but this does not prove a playable 3D match or production asset quality. Player/ball scenes with reviewed authored meshes, animations, mobile controls, Android export, and device performance remain unverified.
+- The player controller and ball physics scripts now exist, including tested possession, pass and shot interactions. CI run #52 passed the expanded headless suite on Godot 4.8.0. This does not prove a playable 3D match or production asset quality. Player/ball scenes with reviewed authored meshes, animations, mobile controls, Android export, and device performance remain unverified.
 
 ## Milestones
 
@@ -26,7 +27,8 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Add project structure, naming conventions, import settings, asset manifest, license register, and CI validation.
 - Definition of done: clean checkout opens in Godot 4.8; project parses; CI records engine version and validation output; no unverified success claims.
 
-### M1 — Football field and stadium environment\n- Author and save the first asset batch inside the Godot project; use the TIGER Asset Audit dock as a structural gate before visual review.
+### M1 — Football field and stadium environment
+- Author and save the first asset batch inside the Godot project; use the TIGER Asset Audit dock as a structural gate before visual review.
 - Replace the greybox pitch with authored, correctly scaled pitch geometry and high-quality PBR surfaces.
 - Add line markings, goals, nets, corner flags, benches, tunnel, stadium stands, roof, floodlights, scoreboards, advertising boards with original placeholder-free artwork, and crowd sections.
 - Build day/night lighting presets and atmosphere.
@@ -114,6 +116,6 @@ docs/
 ## Immediate next actions
 1. Establish the asset catalog and asset provenance register.
 2. Replace the current technical greybox visuals with individually authored/imported pitch, goal, and stadium assets.
-3. Continue extending Godot 4.8 validation with gameplay regression tests and capture actual import/runtime evidence. Match lifecycle and initial ball/player interaction tests now pass in CI.
+3. Continue extending Godot 4.8 validation with gameplay regression tests and capture actual import/runtime evidence. Match lifecycle, possession, pass, shot, kick/reset and player-ball range tests now pass in CI run #52.
 4. Build one fully rigged player prototype and a small animation set before scaling the roster; connect the tested controller to the authored player and ball scenes.
 5. Keep PR #1 draft until the scene is no longer misleadingly presented as production visuals and validation evidence is attached.
