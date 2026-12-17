@@ -68,7 +68,7 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Exhibition/quick match, tournament, league/season, training, and local practice as staged deliverables.
 - Team selection, squad management, player attributes, formations, difficulty, match settings, rewards, and save data.
 - PvP is a first-class game mode: local two-human PvP has an initial controller foundation (`TigerPvPMatch`) with separate Player 1/Player 2 input profiles, opposing team groups, shared-ball ownership/tackling rules, and score/result signals. The second keyboard profile uses IJKL movement plus a separate action set; a mirrored Player 2 virtual-pad profile is available for a future split-screen/two-device UI layout.
-- Online PvP remains a distinct later milestone: authoritative server simulation, matchmaking/lobbies, latency compensation, reconnect handling, anti-cheat, player identity, and network security must be implemented and tested before advertising online matches. Local PvP must never be labelled online.
+- Online PvP uses room codes and WebRTC peer-to-peer gameplay, not a dedicated gameplay server. A temporary signaling service handles room discovery and WebRTC negotiation only; the host phone simulates the match. NAT traversal, signaling, reconnect handling, host-cheat limitations, and two-device tests must be completed before advertising online matches. Local PvP must never be labelled online.
 - Definition of done: each released mode has complete menus, valid state transitions, save/load tests, and no mock-only buttons.
 
 ### M8 — UI, audio, and presentation
@@ -149,11 +149,11 @@ docs/
 
 
 ## Online PvP implementation progress (in progress)
-- Added an ENet two-device session transport in `scripts/network/online_session.gd`: host/join/leave, host peer 1, one remote opponent, team assignment, bounded input-intent packets, replay/rate checks, and server-to-client snapshot transport.
+- Added an ENet host/join transport in `scripts/network/online_session.gd` as a LAN/debug foundation only. It is not the selected room-code internet transport.
 - Added `docs/ONLINE_PVP.md` documenting the authority model, LAN-first testing, security rules, and remaining blockers.
 - Important: this is networking transport only. It is not yet connected to player/ball simulation or a match scene. No matchmaking, relay/NAT traversal, authentication, prediction/reconciliation, reconnect flow, Android two-device evidence, or playable online match is complete.
 
-- Added `TigerOnlineMatchBridge` and remote-input support in `TigerPlayerController`: the host applies the remote player's input and publishes player/ball snapshots; a complete match scene still needs to provide the bridge's references. Snapshot interpolation, authoritative goal/clock integration, matchmaking and two-device tests remain outstanding.
+- Added `TigerOnlineMatchBridge` and remote-input support in `TigerPlayerController` for the ENet/LAN prototype. The selected internet architecture is WebRTC room-based peer-to-peer; its negotiation adapter and match-scene integration are still outstanding.
 
 ## Room-based internet PvP (selected architecture)
 - User-selected direction: room codes over the internet, not a dedicated gameplay server.
