@@ -64,7 +64,9 @@ func leave_match() -> void:
 	session_status_changed.emit(&"offline", "Disconnected.")
 
 func is_online() -> bool:
-	return multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+	if multiplayer.multiplayer_peer == null or multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		return false
+	return multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 func is_host() -> bool:
 	return _is_hosting and multiplayer.multiplayer_peer != null
@@ -155,6 +157,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	session_status_changed.emit(&"opponent_left", "Peer %d disconnected." % peer_id)
 
 func _on_connected_to_server() -> void:
+	_team_by_peer[multiplayer.get_unique_id()] = &"team_away"
 	session_status_changed.emit(&"connected", "Connected to host. Waiting for match assignment.")
 
 func _on_connection_failed() -> void:
