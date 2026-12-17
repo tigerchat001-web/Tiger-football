@@ -13,7 +13,7 @@ signal snapshot_received(snapshot: Dictionary)
 
 const DEFAULT_PORT: int = 24560
 const MAX_INPUT_VECTOR_LENGTH: float = 1.0
-const MAX_BUTTON_MASK: int = 65535
+const MAX_BUTTON_MASK: int = (1 << 24) - 1
 const MIN_INPUT_INTERVAL_MS: int = 5
 
 var _last_sequence_by_peer: Dictionary = {}
