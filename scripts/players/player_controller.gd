@@ -87,7 +87,9 @@ func _physics_process(delta: float) -> void:
 		try_pass_to_best_teammate(pass_charge_seconds / max_control_charge_seconds)
 		pass_charge_seconds = 0.0
 	if Input.is_action_just_pressed("pass_through"):
-		try_through_pass()
+		try_through_pass(false)
+	if Input.is_action_just_pressed("pass_lofted_through"):
+		try_through_pass(true)
 	if Input.is_action_just_pressed("one_two"):
 		try_one_two_pass()
 	if Input.is_action_just_pressed("skill_feint"):
@@ -285,7 +287,7 @@ func try_skill_move(skill_name: StringName, direction: Vector3 = Vector3.ZERO) -
 	skill_move_cooldown_remaining = skill_move_cooldown
 	skill_move_requested.emit(skill_name)
 	return true
-func try_through_pass() -> bool:
+func try_through_pass(lofted: bool = false) -> bool:
 	var target := _find_best_teammate(true)
 	if target == null:
 		return false
@@ -294,7 +296,7 @@ func try_through_pass() -> bool:
 	if velocity_value is Vector3:
 		target_velocity = velocity_value as Vector3
 	var lead := target.global_position + target_velocity * 0.45 + facing_direction * through_pass_lead
-	return try_pass_ball(lead - global_position, &"through")
+	return try_pass_ball(lead - global_position, &"lofted_through" if lofted else &"through")
 
 func try_cross_ball() -> bool:
 	var target := _find_best_teammate(true)
