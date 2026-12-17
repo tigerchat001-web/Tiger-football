@@ -6,6 +6,8 @@ class_name TigerVirtualPad
 @export_range(0.12, 0.3, 0.01) var stick_radius_ratio: float = 0.19
 @export_range(0.04, 0.12, 0.01) var button_radius_ratio: float = 0.065
 @export_range(0.1, 1.0, 0.05) var stick_deadzone: float = 0.18
+@export_enum("player1", "player2") var input_profile: StringName = &"player1"
+@export var mirrored_layout: bool = false
 
 const BUTTONS := [
 	{"id": "shoot", "action": "kick", "label": "SHOOT", "p": Vector2(0.91, 0.72), "scale": 1.3},
@@ -69,7 +71,7 @@ func _input(event: InputEvent) -> void:
 		_update_stick(event.position)
 
 func _handle_press(pointer_id: int, point: Vector2) -> void:
-	if _stick_touch == -999 and point.x < size.x * 0.48:
+	if _stick_touch == -999 and ((not mirrored_layout and point.x < size.x * 0.48) or (mirrored_layout and point.x > size.x * 0.52)):
 		_stick_touch = pointer_id
 		_mouse_stick = pointer_id == -1
 		_update_stick(point)
@@ -107,22 +109,28 @@ func _update_button_drag(pointer_id: int, point: Vector2) -> void:
 	else:
 		_button_touches.erase(pointer_id)
 
+
+func _action_name(action: StringName) -> StringName:
+	if input_profile == &"player2":
+		return StringName("p2_" + String(action))
+	return action
+
 func _press_action(action: StringName) -> void:
 	var count: int = int(_action_touch_counts.get(action, 0))
 	_action_touch_counts[action] = count + 1
 	if count == 0:
-		Input.action_press(action)
+		Input.action_press(_action_name(action))
 
 func _release_action(action: StringName) -> void:
 	var count: int = int(_action_touch_counts.get(action, 0))
 	if count <= 1:
 		_action_touch_counts.erase(action)
-		Input.action_release(action)
+		Input.action_release(_action_name(action))
 	else:
 		_action_touch_counts[action] = count - 1
 
 func _update_stick(point: Vector2) -> void:
-	var center := Vector2(size.x * 0.19, size.y * 0.78)
+	var center := Vector2(size.x * (0.81 if mirrored_layout else 0.19), size.y * 0.78)
 	var radius := minf(size.x * stick_radius_ratio, size.y * 0.25)
 	var delta := point - center
 	_stick_vector = (delta / maxf(radius, 1.0)).limit_length(1.0)
@@ -133,7 +141,7 @@ func _update_stick(point: Vector2) -> void:
 
 func _set_move_actions(value: Vector2) -> void:
 	for action in [&"move_left", &"move_right", &"move_forward", &"move_back"]:
-		Input.action_release(action)
+		Input.action_release(_action_name(action))
 	if value.x < 0.0:
 		Input.action_press(&"move_left", -value.x)
 	elif value.x > 0.0:
@@ -146,7 +154,7 @@ func _set_move_actions(value: Vector2) -> void:
 func _button_at(point: Vector2) -> Dictionary:
 	var base_radius := minf(size.x, size.y) * button_radius_ratio
 	for button in BUTTONS:
-		var center: Vector2 = Vector2(button.p.x * size.x, button.p.y * size.y)
+		var center: Vector2 = Vector2((1.0 - button.p.x if mirrored_layout else button.p.x) * size.x, button.p.y * size.y)
 		var radius := base_radius * float(button.get("scale", 0.85))
 		if point.distance_to(center) <= radius * 1.35:
 			return button
@@ -164,7 +172,7 @@ func _draw() -> void:
 	for button in BUTTONS:
 		var center: Vector2 = Vector2(button.p.x * size.x, button.p.y * size.y)
 		var radius := base_radius * float(button.get("scale", 0.85))
-		var pressed := _button_touches.values().has(StringName(button.action))
+		var pressed := _button_touches.values().has(_action_name(StringName(button.action)))
 		var fill := Color(0.08, 0.13, 0.17, 0.72) if not pressed else Color(0.20, 0.55, 0.70, 0.9)
 		draw_circle(center, radius, fill)
 		draw_arc(center, radius, 0.0, TAU, 32, Color(0.88, 0.94, 0.97, 0.8), 2.0)
