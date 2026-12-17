@@ -18,7 +18,12 @@ const BUTTONS := [
 	{"id": "tackle", "action": "tackle", "label": "TACKLE", "p": Vector2(0.95, 0.48)},
 	{"id": "second", "action": "call_second_defender", "label": "2ND", "p": Vector2(0.64, 0.53)},
 	{"id": "one_two", "action": "one_two", "label": "1-2", "p": Vector2(0.55, 0.94)},
-	{"id": "feint", "action": "skill_feint", "label": "FEINT", "p": Vector2(0.55, 0.58)}
+	{"id": "feint", "action": "skill_feint", "label": "FEINT", "p": Vector2(0.55, 0.58)},
+	{"id": "shield", "action": "shield_ball", "label": "SHIELD", "p": Vector2(0.79, 0.42)},
+	{"id": "loft", "action": "pass_lofted", "label": "LOFT", "p": Vector2(0.61, 0.28)},
+	{"id": "drive", "action": "pass_driven", "label": "DRIVE", "p": Vector2(0.55, 0.40)},
+	{"id": "finesse", "action": "finesse_shot", "label": "FINESSE", "p": Vector2(0.77, 0.28)},
+	{"id": "chip", "action": "chip_shot", "label": "CHIP", "p": Vector2(0.93, 0.31)}
 ]
 
 var _stick_touch: int = -999
