@@ -37,12 +37,12 @@ func _ready() -> void:
 	copy_button.disabled = true
 
 func _on_create_pressed() -> void:
-	var result := room_peer.create_room()
+	var result: int = room_peer.create_room()
 	if result == OK:
 		status_label.text = "Connecting securely to the room service…"
 
 func _on_join_pressed() -> void:
-	var result := room_peer.join_room(room_code_input.text)
+	var result: int = room_peer.join_room(room_code_input.text)
 	if result == OK:
 		status_label.text = "Joining room…"
 
@@ -53,7 +53,7 @@ func _on_leave_pressed() -> void:
 	copy_button.disabled = true
 
 func _on_copy_pressed() -> void:
-	var code := room_peer.get_room_code()
+	var code: String = str(room_peer.get_room_code())
 	if not code.is_empty():
 		DisplayServer.clipboard_set(code)
 		status_label.text = "Room code copied: " + code
