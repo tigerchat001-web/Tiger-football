@@ -53,6 +53,23 @@ jobs:
       - name: Confirm engine version
         run: godot --version | grep -E '^4[.]8'
 
+      # Populate Godot's global class registry before runtime-only tests.
+      # On this hosted runner the editor currently aborts during shutdown (134)
+      # after completing filesystem scan/class registration. Keep the editor
+      # job separately red until that shutdown crash is resolved.
+      - name: Prepare Godot global class registry
+        shell: bash
+        run: |
+          set +e
+          godot --headless --editor --path . --quit
+          editor_status=$?
+          set -e
+          if [ ! -s .godot/global_script_class_cache.cfg ]; then
+            echo "Godot did not generate its global script class cache (editor exit: $editor_status)."
+            exit 1
+          fi
+          echo "Global script class cache generated; editor exit was $editor_status."
+
       - name: Launch main scene headlessly
         run: godot --headless --path . --quit-after 3
 
