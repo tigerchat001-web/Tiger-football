@@ -181,8 +181,14 @@ func _publish_snapshot() -> void:
 		"ball_velocity": _vector3_to_array(ball.linear_velocity),
 	})
 
+static func is_snapshot_sequence_newer(sequence: int, last_sequence: int) -> bool:
+	return sequence > 0 and sequence > last_sequence
+
 func _apply_snapshot(packet: Dictionary) -> void:
 	if packet.get("kind") != "snapshot" or typeof(packet.get("sequence")) != TYPE_INT:
+		return
+	var snapshot_sequence: int = int(packet.sequence)
+	if not is_snapshot_sequence_newer(snapshot_sequence, _last_snapshot_sequence):
 		return
 	var home_position: Variant = _array_to_vector3(packet.get("home_position"))
 	var away_position: Variant = _array_to_vector3(packet.get("away_position"))
