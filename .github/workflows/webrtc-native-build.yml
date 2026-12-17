@@ -9,7 +9,7 @@ on:
       - ".github/workflows/webrtc-native-build.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -57,12 +57,14 @@ jobs:
         run: |
           test -n "$ANDROID_NDK_ROOT"
           test -d "$ANDROID_NDK_ROOT"
+          scons platform=android arch=arm64 target=template_debug godot_version=4 --jobs=2
           scons platform=android arch=arm64 target=template_release godot_version=4 --jobs=2
 
       - name: Build official Linux x86_64 release extension
         if: matrix.platform == 'linux'
         working-directory: third_party/webrtc-native
         run: |
+          scons platform=linux arch=x86_64 target=template_debug godot_version=4 --jobs=2
           scons platform=linux arch=x86_64 target=template_release godot_version=4 --jobs=2
 
       - name: Verify expected extension outputs
@@ -71,8 +73,10 @@ jobs:
           test -f bin/extension/addons/webrtc_native/webrtc_native.gdextension
           find bin/extension/addons/webrtc_native -maxdepth 3 -type f -print
           if [ "${{ matrix.platform }}" = "android" ]; then
+            test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_debug.arm64.so
             test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_release.arm64.so
           else
+            test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_debug.x86_64.so
             test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so
           fi
 
@@ -83,3 +87,45 @@ jobs:
           path: third_party/webrtc-native/bin/extension/addons/webrtc_native/
           if-no-files-found: error
           retention-days: 14
+
+  install:
+    name: Install verified WebRTC binaries into development branch
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Download Android and Linux build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: webrtc-native-1.2.2-*
+          path: /tmp/webrtc-native
+          merge-multiple: true
+
+      - name: Install extension files
+        run: |
+          test -f /tmp/webrtc-native/webrtc_native.gdextension
+          test -f /tmp/webrtc-native/lib/libwebrtc_native.android.template_debug.arm64.so
+          test -f /tmp/webrtc-native/lib/libwebrtc_native.android.template_release.arm64.so
+          test -f /tmp/webrtc-native/lib/libwebrtc_native.linux.template_debug.x86_64.so
+          test -f /tmp/webrtc-native/lib/libwebrtc_native.linux.template_release.x86_64.so
+          mkdir -p addons/webrtc_native
+          cp /tmp/webrtc-native/webrtc_native.gdextension addons/webrtc_native/
+          cp -R /tmp/webrtc-native/lib addons/webrtc_native/
+          find addons/webrtc_native -type f -print
+          git status --short
+
+      - name: Commit verified native extension
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add addons/webrtc_native
+          if git diff --cached --quiet; then
+            echo "No extension changes to commit."
+            exit 0
+          fi
+          git commit -m "Install verified WebRTC native extension 1.2.2"
+          git push origin "HEAD:${{ github.ref_name }}"
