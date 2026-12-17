@@ -1,0 +1,7 @@
+asset_id,asset_name,file_path,format,creator,source_url,license,attribution,download_date,sha256,imported_in_godot,visual_reviewed,rig_checked,status,notes
+ENV-001,Authored football pitch,res://assets/environment/pitch/,GLB,,,,,,,,,,pending,105m x 68m authored surface
+EQP-001,Goal frame,res://assets/equipment/goal_frame/,GLB,,,,,,,,,,pending,7.32m x 2.44m internal opening
+EQP-002,Goal net,res://assets/equipment/goal_net/,GLB,,,,,,,,,,pending,Separate mesh from goal frame
+STD-001,Stadium shell,res://assets/stadium/stadium_shell/,GLB,,,,,,,,,,pending,Modular authored stadium scene
+EQP-004,Match football,res://assets/equipment/match_ball/,GLB,,,,,,,,,,pending,Regulation-size authored ball
+PLY-001,First rigged outfield player,res://assets/players/player_001/,GLB,,,,,,,,,,pending,Humanoid skeleton and first animation set
