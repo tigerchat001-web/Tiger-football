@@ -3,6 +3,7 @@ class_name TigerPlayerController
 
 signal player_switch_requested
 signal pressure_requested
+signal skill_move_requested(skill_name: StringName)
 
 ## Responsive player controller. Assign authored player visuals as a child scene.
 @export_range(1.0, 12.0, 0.1) var move_speed: float = 5.2
@@ -26,6 +27,9 @@ signal pressure_requested
 @export_range(1.0, 10.0, 0.1) var defensive_support_speed: float = 4.6
 @export_range(0.5, 3.0, 0.1) var defensive_pressure_distance: float = 1.35
 @export_range(0.0, 1.0, 0.05) var defensive_intercept_lead: float = 0.25
+@export_range(0.2, 2.0, 0.05) var one_two_link_duration: float = 1.0
+@export_range(0.5, 4.0, 0.1) var skill_move_cooldown: float = 1.0
+@export_range(1.0, 8.0, 0.1) var skill_move_impulse: float = 3.2
 @export var controlled_ball: RigidBody3D
 @export var camera_reference: Camera3D
 
@@ -35,12 +39,19 @@ var tackle_cooldown_remaining: float = 0.0
 var second_defender_target: Node3D
 var second_defender_requested: bool = false
 var defensive_ai_enabled: bool = false
+var one_two_return_target: Node3D
+var one_two_time_remaining: float = 0.0
+var skill_move_cooldown_remaining: float = 0.0
 
 func _physics_process(delta: float) -> void:
 	if defensive_ai_enabled and second_defender_requested:
 		if process_second_defender_ai(delta):
 			return
 	tackle_cooldown_remaining = maxf(0.0, tackle_cooldown_remaining - delta)
+	skill_move_cooldown_remaining = maxf(0.0, skill_move_cooldown_remaining - delta)
+	one_two_time_remaining = maxf(0.0, one_two_time_remaining - delta)
+	if one_two_time_remaining <= 0.0:
+		one_two_return_target = null
 	if not can_control:
 		velocity = velocity.move_toward(Vector3.ZERO, braking * delta)
 		move_and_slide()
@@ -67,6 +78,10 @@ func _physics_process(delta: float) -> void:
 		try_pass_to_best_teammate()
 	if Input.is_action_just_pressed("pass_through"):
 		try_through_pass()
+	if Input.is_action_just_pressed("one_two"):
+		try_one_two_pass()
+	if Input.is_action_just_pressed("skill_feint"):
+		try_skill_move(&"body_feint")
 	if Input.is_action_just_pressed("pass_lofted"):
 		try_pass_ball(facing_direction, &"lofted")
 	if Input.is_action_just_pressed("pass_driven"):
@@ -183,6 +198,42 @@ func try_pass_to_best_teammate() -> bool:
 		return false
 	return try_pass_ball(target.global_position - global_position, &"ground")
 
+func try_one_two_pass() -> bool:
+	var receiver := _find_best_teammate(false)
+	if receiver == null or not receiver.has_method("receive_one_two_link"):
+		return false
+	receiver.call("receive_one_two_link", self, one_two_link_duration)
+	return try_pass_ball(receiver.global_position - global_position, &"ground")
+
+func receive_one_two_link(return_target: Node3D, duration: float = 1.0) -> void:
+	one_two_return_target = return_target
+	one_two_time_remaining = maxf(0.0, duration)
+
+func try_one_two_return_pass() -> bool:
+	if one_two_time_remaining <= 0.0 or one_two_return_target == null or not is_instance_valid(one_two_return_target):
+		return false
+	var target := one_two_return_target
+	if not try_pass_ball(target.global_position - global_position, &"ground"):
+		return false
+	one_two_return_target = null
+	one_two_time_remaining = 0.0
+	return true
+
+func try_skill_move(skill_name: StringName, direction: Vector3 = Vector3.ZERO) -> bool:
+	if skill_move_cooldown_remaining > 0.0 or skill_name not in [&"body_feint", &"stepover", &"roulette"]:
+		return false
+	var move_direction := direction
+	if move_direction.length_squared() < 0.001:
+		move_direction = Vector3(-facing_direction.z, 0.0, facing_direction.x)
+	move_direction.y = 0.0
+	if move_direction.length_squared() < 0.001:
+		return false
+	move_direction = move_direction.normalized()
+	velocity.x += move_direction.x * skill_move_impulse
+	velocity.z += move_direction.z * skill_move_impulse
+	skill_move_cooldown_remaining = skill_move_cooldown
+	skill_move_requested.emit(skill_name)
+	return true
 func try_through_pass() -> bool:
 	var target := _find_best_teammate(true)
 	if target == null:
