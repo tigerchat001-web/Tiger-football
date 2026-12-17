@@ -102,3 +102,8 @@ autowrap_mode = 3
 
 [node name="RoomPeer" type="Node" parent="."]
 script = ExtResource("2")
+
+[node name="BackButton" type="Button" parent="Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "BACK TO MAIN MENU"
