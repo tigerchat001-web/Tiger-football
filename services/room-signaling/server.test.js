@@ -41,6 +41,7 @@ test("creates a two-player room and relays signaling only", async t => {
   const joined = await nextMessage(guest);
   assert.equal(joined.type, "room_joined");
   assert.ok(joined.room_token);
+  assert.equal(app.rooms.get(created.room_code).expiresAt, Number.MAX_SAFE_INTEGER, "active match rooms must not expire on the lobby TTL");
   assert.equal((await nextMessage(host)).type, "peer_joined");
   host.send(JSON.stringify({ type: "offer", room_code: created.room_code, room_token: created.room_token, sdp: "v=0\\r\\no=- test" }));
   assert.deepEqual(await nextMessage(guest), { type: "offer", sdp: "v=0\\r\\no=- test" });
@@ -50,6 +51,9 @@ test("creates a two-player room and relays signaling only", async t => {
   assert.equal((await nextMessage(third)).type, "room_full");
   guest.send(JSON.stringify({ type: "goal", room_code: created.room_code, room_token: joined.room_token, score: 99 }));
   assert.equal((await nextMessage(guest)).type, "error");
+  guest.close();
+  assert.equal((await nextMessage(host)).type, "peer_left");
+  assert.ok(app.rooms.get(created.room_code).expiresAt < Number.MAX_SAFE_INTEGER, "empty room should return to a bounded expiry window");
 });
 
 test("health endpoint reports signaling service status", async t => {
