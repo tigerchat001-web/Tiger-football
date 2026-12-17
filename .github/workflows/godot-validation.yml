@@ -33,6 +33,9 @@ jobs:
           godot --version
           godot --version | grep -E '^4\.8'
 
+      - name: Install pinned Android-capable WebRTC native extension
+        run: bash scripts/tools/install_webrtc_native.sh
+
       - name: Import and parse project
         run: godot --headless --editor --path . --quit
 
