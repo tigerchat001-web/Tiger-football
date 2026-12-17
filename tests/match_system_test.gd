@@ -22,6 +22,7 @@ func _run_tests() -> void:
 	await _test_ball_and_player()
 	await _test_teammate_pass_and_shot_profiles()
 	await _test_tackling_and_team_rules()
+	await _test_pass_variants_and_second_defender()
 	await _test_goalkeeper_saves()
 	if failures == 0:
 		print("TIGER FOOTBALL FOUNDATION TESTS: ALL PASSED")
@@ -161,6 +162,58 @@ func _test_teammate_pass_and_shot_profiles() -> void:
 	_check(not passer.try_shoot_ball(Vector3.ZERO, &"unknown"), "unknown shot profile is rejected")
 	passer.queue_free()
 	teammate.queue_free()
+	ball.queue_free()
+
+
+func _test_pass_variants_and_second_defender() -> void:
+	var ball = BallBody.new()
+	root.add_child(ball)
+	var passer = PlayerController.new()
+	var teammate = PlayerController.new()
+	var opponent = PlayerController.new()
+	root.add_child(passer)
+	root.add_child(teammate)
+	root.add_child(opponent)
+	passer.controlled_ball = ball
+	passer.facing_direction = Vector3.FORWARD
+	teammate.global_position = Vector3(0.0, 0.0, -9.0)
+	teammate.add_to_group(passer.teammate_group)
+	ball.global_position = Vector3(0.0, 0.0, -0.8)
+	_check(passer.try_control_ball(), "pass variant test acquires possession")
+	_check(passer.try_pass_ball(Vector3.FORWARD, &"lofted"), "lofted pass profile is accepted")
+	await physics_frame
+	_check(ball.linear_velocity.y > 0.0, "lofted pass has a raised trajectory")
+	ball.stop_ball()
+	ball.global_position = Vector3(0.0, 0.0, -0.8)
+	_check(passer.try_control_ball(), "passer regains possession for driven pass")
+	_check(passer.try_pass_ball(Vector3.FORWARD, &"driven"), "driven pass profile is accepted")
+	await physics_frame
+	_check(ball.linear_velocity.length() > 0.0, "driven pass produces ball movement")
+	ball.stop_ball()
+	ball.global_position = Vector3(0.0, 0.0, -0.8)
+	_check(passer.try_control_ball(), "passer regains possession for through pass")
+	_check(passer.try_through_pass(), "through pass selects and leads a forward teammate")
+	_check(ball.possession_owner == null, "through pass releases possession")
+	await physics_frame
+	_check(ball.linear_velocity.length() > 0.0, "through pass produces physical movement")
+
+	passer.team_group = &"team_home"
+	opponent.team_group = &"team_away"
+	teammate.team_group = &"team_home"
+	passer.add_to_group(passer.team_group)
+	opponent.add_to_group(opponent.team_group)
+	teammate.add_to_group(teammate.team_group)
+	opponent.global_position = Vector3(0.0, 0.0, -2.0)
+	teammate.global_position = Vector3(0.0, 0.0, -2.5)
+	ball.set_possession_owner(opponent)
+	_check(passer.call_second_defender(), "call second defender selects nearest eligible teammate")
+	_check(teammate.second_defender_requested, "called teammate receives defensive pressure target")
+	_check(teammate.second_defender_target == opponent, "second defender targets the opponent in possession")
+	ball.set_possession_owner(teammate)
+	_check(not passer.call_second_defender(), "second defender is not called against own-team possession")
+	passer.queue_free()
+	teammate.queue_free()
+	opponent.queue_free()
 	ball.queue_free()
 
 func _test_ball_and_player() -> void:
