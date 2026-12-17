@@ -32,6 +32,7 @@ function send(ws, payload) {
 function createSignalingServer(options = {}) {
   const rooms = new Map();
   const rate = new Map();
+  const messageRate = new Map();
   const ttlDefault = options.roomTtlSeconds || 60;
   const now = options.now || Date.now;
   const server = http.createServer((req, res) => {
@@ -65,6 +66,9 @@ function createSignalingServer(options = {}) {
     for (const room of rooms.values()) {
       if (timestamp >= room.expiresAt) {
         send(room.host, { type: "room_expired" }); send(room.guest, { type: "room_expired" });
+        for (const peer of [room.host, room.guest]) {
+          if (peer) { peer._room = null; peer._role = null; }
+        }
         rooms.delete(room.code);
       }
     }
@@ -83,6 +87,15 @@ function createSignalingServer(options = {}) {
       ws.close(1008, "rate limited"); return;
     }
     ws.on("message", raw => {
+      const messageLimit = messageRate.get(ip) || { start: now(), count: 0 };
+      if (now() - messageLimit.start >= 60000) { messageLimit.start = now(); messageLimit.count = 0; }
+      messageLimit.count++;
+      messageRate.set(ip, messageLimit);
+      if (messageLimit.count > MAX_MESSAGES_PER_MINUTE) {
+        send(ws, { type: "error", message: "Message rate limit exceeded." });
+        ws.close(1008, "message rate limited");
+        return;
+      }
       if (raw.length > MAX_PAYLOAD) { ws.close(1009, "message too large"); return; }
       let msg;
       try { msg = JSON.parse(raw.toString()); } catch { send(ws, { type: "error", message: "Invalid JSON." }); return; }
