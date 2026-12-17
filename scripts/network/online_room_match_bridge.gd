@@ -165,11 +165,11 @@ func _publish_snapshot() -> void:
 func _apply_snapshot(packet: Dictionary) -> void:
 	if packet.get("kind") != "snapshot" or typeof(packet.get("sequence")) != TYPE_INT:
 		return
-	var home_position := _array_to_vector3(packet.get("home_position"))
-	var away_position := _array_to_vector3(packet.get("away_position"))
-	var ball_position := _array_to_vector3(packet.get("ball_position"))
-	var ball_rotation := _array_to_vector3(packet.get("ball_rotation"))
-	var ball_velocity := _array_to_vector3(packet.get("ball_velocity"))
+	var home_position: Variant = _array_to_vector3(packet.get("home_position"))
+	var away_position: Variant = _array_to_vector3(packet.get("away_position"))
+	var ball_position: Variant = _array_to_vector3(packet.get("ball_position"))
+	var ball_rotation: Variant = _array_to_vector3(packet.get("ball_rotation"))
+	var ball_velocity: Variant = _array_to_vector3(packet.get("ball_velocity"))
 	if home_position == null or away_position == null or ball_position == null or ball_rotation == null or ball_velocity == null:
 		return
 	if typeof(packet.get("home_yaw")) not in [TYPE_INT, TYPE_FLOAT] or typeof(packet.get("away_yaw")) not in [TYPE_INT, TYPE_FLOAT]:
