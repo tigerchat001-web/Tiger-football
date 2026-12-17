@@ -44,7 +44,7 @@ func set_possession_owner(owner: Node3D, offset: Vector3 = Vector3(0.0, 0.25, -1
 
 func release_possession() -> void:
 	possession_owner = null
-	 sleeping = false
+	sleeping = false
 
 func is_possessed_by(owner: Node3D) -> bool:
 	return possession_owner == owner
