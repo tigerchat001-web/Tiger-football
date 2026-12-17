@@ -124,3 +124,11 @@ skill_roulette={
 "deadzone": 0.2,
 "events": []
 }
+volley_shot={
+"deadzone": 0.2,
+"events": []
+}
+header_shot={
+"deadzone": 0.2,
+"events": []
+}
