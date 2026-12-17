@@ -23,6 +23,9 @@ signal pressure_requested
 @export_range(2.0, 40.0, 1.0) var pass_assist_range: float = 24.0
 @export_range(2.0, 40.0, 1.0) var through_pass_lead: float = 8.0
 @export_range(2.0, 30.0, 1.0) var second_defender_range: float = 22.0
+@export_range(1.0, 10.0, 0.1) var defensive_support_speed: float = 4.6
+@export_range(0.5, 3.0, 0.1) var defensive_pressure_distance: float = 1.35
+@export_range(0.0, 1.0, 0.05) var defensive_intercept_lead: float = 0.25
 @export var controlled_ball: RigidBody3D
 @export var camera_reference: Camera3D
 
@@ -31,8 +34,12 @@ var can_control: bool = true
 var tackle_cooldown_remaining: float = 0.0
 var second_defender_target: Node3D
 var second_defender_requested: bool = false
+var defensive_ai_enabled: bool = false
 
 func _physics_process(delta: float) -> void:
+	if defensive_ai_enabled and second_defender_requested:
+		if process_second_defender_ai(delta):
+			return
 	tackle_cooldown_remaining = maxf(0.0, tackle_cooldown_remaining - delta)
 	if not can_control:
 		velocity = velocity.move_toward(Vector3.ZERO, braking * delta)
@@ -248,10 +255,50 @@ func call_second_defender() -> bool:
 func receive_second_defender_call(target: Node3D) -> void:
 	second_defender_target = target
 	second_defender_requested = target != null and is_instance_valid(target)
+	defensive_ai_enabled = second_defender_requested
+
+func process_second_defender_ai(delta: float) -> bool:
+	if not second_defender_requested:
+		return false
+	if second_defender_target == null or not is_instance_valid(second_defender_target) or second_defender_target.is_queued_for_deletion():
+		clear_second_defender_call()
+		return false
+	var target_position := second_defender_target.global_position
+	var target_velocity := Vector3.ZERO
+	var target_velocity_value = second_defender_target.get("velocity")
+	if target_velocity_value is Vector3:
+		target_velocity = target_velocity_value as Vector3
+	target_position += target_velocity * defensive_intercept_lead
+	var to_target := target_position - global_position
+	to_target.y = 0.0
+	var distance := to_target.length()
+	if distance > defensive_pressure_distance:
+		var direction := to_target.normalized()
+		velocity.x = move_toward(velocity.x, direction.x * defensive_support_speed, acceleration * delta)
+		velocity.z = move_toward(velocity.z, direction.z * defensive_support_speed, acceleration * delta)
+		facing_direction = direction
+		rotation.y = atan2(-direction.x, -direction.z)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, braking * delta)
+		velocity.z = move_toward(velocity.z, 0.0, braking * delta)
+		var face := second_defender_target.global_position - global_position
+		face.y = 0.0
+		if face.length_squared() > 0.001:
+			facing_direction = face.normalized()
+			rotation.y = atan2(-facing_direction.x, -facing_direction.z)
+	if not is_on_floor():
+		velocity.y -= 24.0 * delta
+	elif velocity.y < 0.0:
+		velocity.y = 0.0
+	move_and_slide()
+	return true
 
 func clear_second_defender_call() -> void:
 	second_defender_target = null
 	second_defender_requested = false
+	defensive_ai_enabled = false
+	velocity.x = 0.0
+	velocity.z = 0.0
 
 func try_shoot_ball(target_position: Vector3, shot_type: StringName = &"power") -> bool:
 	var ball := _get_ball()
