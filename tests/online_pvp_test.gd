@@ -97,6 +97,10 @@ func _test_room_match_packet_validation() -> void:
 	_check(RoomMatchBridge.decode_input_packet({"kind": "goal", "sequence": 2, "movement": [0.0, 0.0], "buttons": 0}).is_empty(), "room match bridge rejects gameplay authority messages")
 	_check(RoomMatchBridge.decode_input_packet({"kind": "input", "sequence": 0, "movement": [0.0, 0.0], "buttons": 0}).is_empty(), "room match bridge rejects invalid sequence numbers")
 	_check(RoomMatchBridge.decode_input_packet({"kind": "input", "sequence": 3, "movement": [NAN, 0.0], "buttons": 0}).is_empty(), "room match bridge rejects non-finite movement")
+	_check(RoomMatchBridge.is_snapshot_sequence_newer(1, 0), "room match bridge accepts the first authoritative snapshot")
+	_check(not RoomMatchBridge.is_snapshot_sequence_newer(1, 1), "room match bridge rejects duplicate snapshots")
+	_check(not RoomMatchBridge.is_snapshot_sequence_newer(0, 0), "room match bridge rejects zero snapshot sequence")
+	_check(not RoomMatchBridge.is_snapshot_sequence_newer(4, 5), "room match bridge rejects out-of-order snapshots")
 
 func _test_network_player_input() -> void:
 	var player := PlayerController.new()
