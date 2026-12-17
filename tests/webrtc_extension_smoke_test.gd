@@ -2,9 +2,9 @@ extends SceneTree
 
 func _initialize() -> void:
 	var required_classes := ["WebRTCPeerConnection", "WebRTCDataChannel"]
-	for class_name in required_classes:
-		if not ClassDB.class_exists(class_name):
-			push_error("Required WebRTC native class is not registered: " + class_name)
+	for class_id in required_classes:
+		if not ClassDB.class_exists(class_id):
+			push_error("Required WebRTC native class is not registered: " + class_id)
 			quit(1)
 			return
 
