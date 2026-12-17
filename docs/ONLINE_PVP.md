@@ -9,7 +9,7 @@ Online PvP uses **room codes and peer-to-peer gameplay**, not a dedicated author
 - The room/signaling service is only a rendezvous service: it stores a temporary room, exchanges WebRTC offer/answer and ICE candidates, and expires abandoned rooms. It must not simulate football, own the ball, calculate goals, or host the match.
 - STUN assists public-address discovery. TURN is a fallback relay for restrictive NAT/mobile networks; when TURN is used, it relays packets but does not run game logic.
 
-A room code alone cannot connect two phones across the public internet. A reachable signaling endpoint and ICE configuration are required. There is no configured/hosted signaling provider in this repository yet, so internet rooms are not playable until one is connected and tested.
+A room code alone cannot connect two phones across the public internet. A reachable signaling endpoint and ICE configuration are required. The Godot-side WSS/WebRTC peer adapter is now present, but there is no configured/hosted signaling provider in this repository yet, so internet rooms are not playable until a compatible service is connected and tested.
 
 ## Transport direction
 - Replace direct public-IP/UDP-port joining as the default internet flow with Godot WebRTC.
