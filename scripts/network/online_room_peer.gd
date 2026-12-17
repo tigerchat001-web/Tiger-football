@@ -63,12 +63,12 @@ func create_room() -> Error:
 	return _connect_signaling({"type": "create_room", "ttl_seconds": room_ttl_seconds})
 
 func join_room(raw_code: String) -> Error:
-	if not _valid_configuration():
-		return ERR_UNCONFIGURED
 	var canonical := ROOM_CODE_SCRIPT.normalize(raw_code)
 	if canonical.is_empty():
 		status_changed.emit(&"error", "Room code is invalid.")
 		return ERR_INVALID_PARAMETER
+	if not _valid_configuration():
+		return ERR_UNCONFIGURED
 	_reset_connection()
 	_role = "guest"
 	_room_code = canonical
