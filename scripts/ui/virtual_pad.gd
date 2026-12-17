@@ -143,13 +143,13 @@ func _set_move_actions(value: Vector2) -> void:
 	for action in [&"move_left", &"move_right", &"move_forward", &"move_back"]:
 		Input.action_release(_action_name(action))
 	if value.x < 0.0:
-		Input.action_press(&"move_left", -value.x)
+		Input.action_press(_action_name(&"move_left"), -value.x)
 	elif value.x > 0.0:
-		Input.action_press(&"move_right", value.x)
+		Input.action_press(_action_name(&"move_right"), value.x)
 	if value.y < 0.0:
-		Input.action_press(&"move_forward", -value.y)
+		Input.action_press(_action_name(&"move_forward"), -value.y)
 	elif value.y > 0.0:
-		Input.action_press(&"move_back", value.y)
+		Input.action_press(_action_name(&"move_back"), value.y)
 
 func _button_at(point: Vector2) -> Dictionary:
 	var base_radius := minf(size.x, size.y) * button_radius_ratio
@@ -161,7 +161,7 @@ func _button_at(point: Vector2) -> Dictionary:
 	return {}
 
 func _draw() -> void:
-	var stick_center := Vector2(size.x * 0.19, size.y * 0.78)
+	var stick_center := Vector2(size.x * (0.81 if mirrored_layout else 0.19), size.y * 0.78)
 	var stick_radius := minf(size.x * stick_radius_ratio, size.y * 0.25)
 	draw_circle(stick_center, stick_radius, Color(0.04, 0.08, 0.10, 0.32))
 	draw_arc(stick_center, stick_radius, 0.0, TAU, 48, Color(0.85, 0.93, 0.95, 0.7), 2.0)
@@ -170,7 +170,7 @@ func _draw() -> void:
 	var font_size := maxi(12, int(minf(size.x, size.y) * 0.022))
 	var base_radius := minf(size.x, size.y) * button_radius_ratio
 	for button in BUTTONS:
-		var center: Vector2 = Vector2(button.p.x * size.x, button.p.y * size.y)
+		var center: Vector2 = Vector2((1.0 - button.p.x if mirrored_layout else button.p.x) * size.x, button.p.y * size.y)
 		var radius := base_radius * float(button.get("scale", 0.85))
 		var pressed := _button_touches.values().has(_action_name(StringName(button.action)))
 		var fill := Color(0.08, 0.13, 0.17, 0.72) if not pressed else Color(0.20, 0.55, 0.70, 0.9)
@@ -182,7 +182,7 @@ func _draw() -> void:
 
 func release_all_controls() -> void:
 	for action in _action_touch_counts.keys():
-		Input.action_release(action)
+		Input.action_release(_action_name(action))
 	_action_touch_counts.clear()
 	_button_touches.clear()
 	_stick_touch = -999
