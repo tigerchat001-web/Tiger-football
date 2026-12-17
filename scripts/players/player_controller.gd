@@ -433,7 +433,7 @@ func try_volley_shot(target_position: Vector3) -> bool:
 	return _try_aerial_strike(target_position, &"volley", 0.9, 0.28, 0.22)
 
 func try_header_shot(target_position: Vector3) -> bool:
-	return _try_aerial_strike(target_position, &"header", 0.72, 0.18, 0.04)
+	return _try_aerial_strike(target_position, &"header", 1.15, 0.18, 0.04)
 
 func _try_aerial_strike(target_position: Vector3, action_name: StringName, minimum_height: float, lift: float, spin: float) -> bool:
 	var ball := _get_ball()
