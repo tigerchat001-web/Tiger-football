@@ -136,3 +136,7 @@ pass_lofted_through={
 "deadzone": 0.2,
 "events": []
 }
+jockey={
+"deadzone": 0.2,
+"events": []
+}
