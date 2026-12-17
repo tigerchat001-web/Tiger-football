@@ -1,6 +1,7 @@
 extends SceneTree
 
 const OnlineSession = preload("res://scripts/network/online_session.gd")
+const PlayerController = preload("res://scripts/players/player_controller.gd")
 
 var failures: int = 0
 
@@ -17,6 +18,7 @@ func _check(condition: bool, message: String) -> void:
 func _run_tests() -> void:
 	_test_input_sanitization()
 	_test_session_guardrails()
+	_test_network_player_input()
 	if failures == 0:
 		print("TIGER FOOTBALL ONLINE PvP TESTS: ALL PASSED")
 		quit(0)
@@ -30,6 +32,23 @@ func _test_input_sanitization() -> void:
 	var clamped: Vector2 = OnlineSession.sanitize_movement(Vector2(3.0, 4.0))
 	_check(is_equal_approx(clamped.length(), 1.0), "oversized movement is normalized to unit length")
 	_check(OnlineSession.sanitize_movement(Vector2(NAN, 0.0)) == Vector2.ZERO, "non-finite movement is rejected")
+
+func _test_network_player_input() -> void:
+	var player := PlayerController.new()
+	root.add_child(player)
+	var buttons := (1 << 1) | (1 << 3)
+	player.apply_network_input(Vector2(2.0, 0.0), buttons)
+	_check(player.network_input_enabled, "remote input mode enables on first packet")
+	_check(player._network_movement.is_equal_approx(Vector2.RIGHT), "remote movement is clamped to unit length")
+	_check(player._is_action_pressed(&"kick"), "remote kick button is held")
+	_check(player._is_action_just_pressed(&"kick"), "remote kick edge is detected")
+	player._clear_network_input_edges()
+	player.apply_network_input(Vector2.ZERO, 0)
+	_check(not player._is_action_pressed(&"kick"), "remote kick button releases")
+	_check(player._is_action_just_released(&"kick"), "remote kick release edge is detected")
+	player.set_network_input_enabled(false)
+	_check(not player.network_input_enabled, "remote input mode can be disabled")
+	player.queue_free()
 
 func _test_session_guardrails() -> void:
 	var session := OnlineSession.new()
