@@ -29,6 +29,7 @@ signal aerial_action_requested(action_name: StringName)
 @export_range(0.5, 3.0, 0.1) var defensive_pressure_distance: float = 1.35
 @export_range(0.0, 1.0, 0.05) var defensive_intercept_lead: float = 0.25
 @export_range(0.2, 2.0, 0.05) var one_two_link_duration: float = 1.0
+@export_range(1.0, 10.0, 0.1) var one_two_run_speed: float = 5.8
 @export_range(0.2, 2.0, 0.05) var max_control_charge_seconds: float = 0.9
 @export_range(0.5, 4.0, 0.1) var skill_move_cooldown: float = 1.0
 @export_range(1.0, 8.0, 0.1) var skill_move_impulse: float = 3.2
@@ -43,6 +44,7 @@ var second_defender_requested: bool = false
 var defensive_ai_enabled: bool = false
 var one_two_return_target: Node3D
 var one_two_time_remaining: float = 0.0
+var one_two_run_active: bool = false
 var skill_move_cooldown_remaining: float = 0.0
 var pass_charge_seconds: float = 0.0
 var shot_charge_seconds: float = 0.0
@@ -56,6 +58,10 @@ func _physics_process(delta: float) -> void:
 	one_two_time_remaining = maxf(0.0, one_two_time_remaining - delta)
 	if one_two_time_remaining <= 0.0:
 		one_two_return_target = null
+		one_two_run_active = false
+	if one_two_run_active and not can_control:
+		process_one_two_run_ai(delta)
+		return
 	if not can_control:
 		velocity = velocity.move_toward(Vector3.ZERO, braking * delta)
 		move_and_slide()
@@ -251,6 +257,7 @@ func try_one_two_pass() -> bool:
 func receive_one_two_link(return_target: Node3D, duration: float = 1.0) -> void:
 	one_two_return_target = return_target
 	one_two_time_remaining = maxf(0.0, duration)
+	one_two_run_active = one_two_time_remaining > 0.0
 
 func try_one_two_return_pass() -> bool:
 	if one_two_time_remaining <= 0.0 or one_two_return_target == null or not is_instance_valid(one_two_return_target):
@@ -260,8 +267,21 @@ func try_one_two_return_pass() -> bool:
 		return false
 	one_two_return_target = null
 	one_two_time_remaining = 0.0
+	one_two_run_active = false
 	return true
 
+func process_one_two_run_ai(delta: float) -> bool:
+	if not one_two_run_active or can_control or one_two_time_remaining <= 0.0:
+		return false
+	var run_direction := facing_direction.normalized()
+	velocity.x = move_toward(velocity.x, run_direction.x * one_two_run_speed, acceleration * delta)
+	velocity.z = move_toward(velocity.z, run_direction.z * one_two_run_speed, acceleration * delta)
+	if not is_on_floor():
+		velocity.y -= 24.0 * delta
+	elif velocity.y < 0.0:
+		velocity.y = 0.0
+	move_and_slide()
+	return true
 func try_skill_move(skill_name: StringName, direction: Vector3 = Vector3.ZERO) -> bool:
 	var supported_skills: Array[StringName] = [&"body_feint", &"stepover", &"roulette", &"double_touch", &"elastico", &"marseille_turn", &"chop_turn", &"drag_back", &"flip_flap", &"rainbow_flick"]
 	var ball := _get_ball()
