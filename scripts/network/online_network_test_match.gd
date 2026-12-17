@@ -18,3 +18,6 @@ func _ready() -> void:
 
 func setup_online_room(peer: TigerOnlineRoomPeer) -> bool:
 	return bridge.bind_match(peer, home_player, away_player, ball)
+
+func show_connection_lost() -> void:
+	status_label.text = "CONNECTION LOST — return to the menu and reconnect."
