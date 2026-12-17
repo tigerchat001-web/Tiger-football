@@ -73,3 +73,11 @@ The official `godotengine/webrtc-native` release `1.2.2-stable` states compatibi
 Install the `godot-extension-webrtc_native.zip` from the [official 1.2.2-stable release](https://github.com/godotengine/webrtc-native/releases/tag/1.2.2-stable) by extracting it into the Godot project root. The expected addon path is `addons/webrtc_native/webrtc_native.gdextension`, with Android ARM64 library `addons/webrtc_native/lib/libwebrtc_native.android.template_release.arm64.so`. Keep this generated third-party binary folder out of Git; `.gitignore` excludes it.
 
 The CI runner returned HTTP 404 for both the release-download URL and the GitHub release-asset API URL, so the binary is **not** currently installed or verified in CI. Do not treat the Android WebRTC dependency as completed until the official asset can be downloaded, checksum-verified, loaded by Godot 4.8, and included in an Android export.
+
+
+## Reproducible source-build path (in progress)
+Because the release ZIP download returned HTTP 404 in the project runner, the repository now includes `.github/workflows/webrtc-native-build.yml`. It checks out the official `godotengine/webrtc-native` `1.2.2-stable` source with its pinned submodules, then builds the Android ARM64 release library and a Linux x86_64 release library using SCons. Successful outputs are uploaded as separate GitHub Actions artifacts.
+
+Build workflow: https://github.com/tigerchat001-web/Tiger-football/actions/workflows/webrtc-native-build.yml
+
+This workflow is a build pipeline only. Its existence does not mean the native library has built, been installed in this game, loaded by Godot, or passed Android export. The artifact must be downloaded, inspected, installed into the ignored `addons/webrtc_native/` folder, and validated by a Godot 4.8 runtime and Android ARM64 export before this dependency can be marked complete.
