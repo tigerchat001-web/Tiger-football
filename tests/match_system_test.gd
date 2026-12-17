@@ -75,6 +75,7 @@ func _test_goalkeeper_saves() -> void:
 	_check(keeper.try_save_ball(slow_ball) == &"caught", "goalkeeper catches a reachable slow shot")
 	_check(slow_ball.is_possessed_by(keeper), "caught ball is owned by goalkeeper")
 	_check(keeper.try_save_ball(slow_ball) == &"missed", "goalkeeper cooldown blocks repeated save")
+	keeper.cooldown_remaining = 0.0
 	slow_ball.stop_ball()
 	slow_ball.global_position = Vector3(0.0, 0.0, -1.0)
 	slow_ball.linear_velocity = Vector3(0.0, 0.0, 14.0)
