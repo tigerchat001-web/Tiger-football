@@ -51,10 +51,16 @@ var one_two_run_active: bool = false
 var skill_move_cooldown_remaining: float = 0.0
 var pass_charge_seconds: float = 0.0
 var shot_charge_seconds: float = 0.0
+var network_input_enabled: bool = false
+var _network_movement: Vector2 = Vector2.ZERO
+var _network_buttons: int = 0
+var _network_pressed_edges: int = 0
+var _network_released_edges: int = 0
 
 func _physics_process(delta: float) -> void:
 	if defensive_ai_enabled and second_defender_requested:
 		if process_second_defender_ai(delta):
+			_clear_network_input_edges()
 			return
 	tackle_cooldown_remaining = maxf(0.0, tackle_cooldown_remaining - delta)
 	skill_move_cooldown_remaining = maxf(0.0, skill_move_cooldown_remaining - delta)
@@ -64,13 +70,15 @@ func _physics_process(delta: float) -> void:
 		one_two_run_active = false
 	if one_two_run_active and not can_control:
 		process_one_two_run_ai(delta)
+		_clear_network_input_edges()
 		return
 	if not can_control:
 		velocity = velocity.move_toward(Vector3.ZERO, braking * delta)
 		move_and_slide()
 		_update_owned_ball_offset(false)
+		_clear_network_input_edges()
 		return
-	var input_vector := Input.get_vector(_action_name(&"move_left"), _action_name(&"move_right"), _action_name(&"move_forward"), _action_name(&"move_back"))
+	var input_vector: Vector2 = _network_movement if network_input_enabled else Input.get_vector(_action_name(&"move_left"), _action_name(&"move_right"), _action_name(&"move_forward"), _action_name(&"move_back"))
 	var move_direction := _get_camera_relative_direction(input_vector)
 	var pressure_direction := get_pressure_direction()
 	var pressing := _is_action_pressed("pressure") and pressure_direction.length_squared() > 0.001
@@ -145,6 +153,55 @@ func _physics_process(delta: float) -> void:
 		try_header_shot(global_position + facing_direction * 18.0 + Vector3.UP * 0.8)
 	move_and_slide()
 	_update_owned_ball_offset(sprinting)
+	_clear_network_input_edges()
+
+
+func apply_network_input(movement: Vector2, buttons: int) -> void:
+	var next_buttons := maxi(0, buttons)
+	_network_pressed_edges |= next_buttons & ~_network_buttons
+	_network_released_edges |= _network_buttons & ~next_buttons
+	_network_movement = movement.limit_length(1.0) if movement.is_finite() else Vector2.ZERO
+	_network_buttons = next_buttons
+	network_input_enabled = true
+
+func set_network_input_enabled(enabled: bool) -> void:
+	network_input_enabled = enabled
+	if not enabled:
+		_network_movement = Vector2.ZERO
+		_network_buttons = 0
+		_clear_network_input_edges()
+
+func _clear_network_input_edges() -> void:
+	_network_pressed_edges = 0
+	_network_released_edges = 0
+
+func _network_action_bit(action: StringName) -> int:
+	match action:
+		&"sprint": return 1 << 0
+		&"kick": return 1 << 1
+		&"control_ball": return 1 << 2
+		&"pass_ball": return 1 << 3
+		&"pass_through": return 1 << 4
+		&"pass_lofted_through": return 1 << 5
+		&"one_two": return 1 << 6
+		&"skill_feint": return 1 << 7
+		&"skill_stepover": return 1 << 8
+		&"skill_roulette": return 1 << 9
+		&"pass_lofted": return 1 << 10
+		&"pass_driven": return 1 << 11
+		&"cross_ball": return 1 << 12
+		&"tackle": return 1 << 13
+		&"slide_tackle": return 1 << 14
+		&"call_second_defender": return 1 << 15
+		&"finesse_shot": return 1 << 16
+		&"chip_shot": return 1 << 17
+		&"switch_player": return 1 << 18
+		&"pressure": return 1 << 19
+		&"shield_ball": return 1 << 20
+		&"volley_shot": return 1 << 21
+		&"header_shot": return 1 << 22
+		&"jockey": return 1 << 23
+	return 0
 
 
 func _action_name(action: StringName) -> StringName:
@@ -153,12 +210,18 @@ func _action_name(action: StringName) -> StringName:
 	return action
 
 func _is_action_pressed(action: StringName) -> bool:
+	if network_input_enabled:
+		return (_network_buttons & _network_action_bit(action)) != 0
 	return Input.is_action_pressed(_action_name(action))
 
 func _is_action_just_pressed(action: StringName) -> bool:
+	if network_input_enabled:
+		return (_network_pressed_edges & _network_action_bit(action)) != 0
 	return Input.is_action_just_pressed(_action_name(action))
 
 func _is_action_just_released(action: StringName) -> bool:
+	if network_input_enabled:
+		return (_network_released_edges & _network_action_bit(action)) != 0
 	return Input.is_action_just_released(_action_name(action))
 
 func _get_camera_relative_direction(input_vector: Vector2) -> Vector3:
