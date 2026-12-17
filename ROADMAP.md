@@ -87,7 +87,15 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Second Defender now assigns the nearest eligible teammate and provides an active pursuit/closing movement step toward the opponent carrying the ball.
 - Added `TigerPlayerSelection` to coordinate active-player switching and route the PAD Switch and Press requests into selection/defensive-support logic.
 - Added reusable `scenes/ui/virtual_pad.tscn`: left analogue stick and multi-touch right-side actions. Touch reference counting prevents one finger releasing a button still held by another.
-- Holding Pass or Shoot charges power until release; a manual directional pass API accepts a chosen aim vector and charge ratio. Added a reusable `scenes/ui/match_hud.tscn` that composes the scoreboard, clock and PAD; it still needs to be connected to the actual match scene and visually tuned on a device. Advanced manual pass aim/power, shielding, volleys, headers, full team AI, goalkeeper positioning/dive animation and animation integration remain future work.
+- Holding Pass or Shoot charges power until release; a manual directional pass API accepts a chosen aim vector and charge ratio. Added a reusable `scenes/ui/match_hud.tscn` that composes the scoreboard, clock and PAD; it still needs to be connected to the actual match scene and visually tuned on a device. Advanced manual pass aim/power and full team AI remain future work. Goalkeeper positioning and dive decision hooks are now implemented: the keeper tracks the predicted lateral ball crossing, stays within configurable goal-mouth bounds, and emits a dive request when a fast shot is travelling toward goal. These are gameplay movement/events only; authored dive clips, rig integration, and visual match validation are still outstanding.
+
+## Goalkeeper AI status (in progress)
+- `TigerBallBody` registers itself in the `tiger_ball` group for match-level goalkeeper discovery.
+- `TigerGoalkeeperController.configure_goal(center, forward, half_width)` establishes the goal line and lateral bounds. `goal_forward` must point from the goal mouth into the field.
+- Goalkeeper positioning predicts the ball's lateral crossing of the goal line and smoothly tracks within the mouth; tracking can be disabled for scripted situations.
+- A fast shot moving toward goal can trigger `dive_requested(direction, intensity)`. The current controller performs a bounded lateral gameplay displacement during the dive window.
+- Existing catch/parry response remains separate. The dive event is an animation integration hook, not an authored dive animation; goalkeeper mesh, skeleton, animation clips, and in-match visual tests are not yet verified.
+
 ## Engineering and quality gates
 1. Every feature is implemented on a branch and delivered through a PR.
 2. Every PR states what changed, how it was tested, and what remains unverified.
