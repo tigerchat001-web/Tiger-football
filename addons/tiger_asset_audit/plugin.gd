@@ -90,7 +90,7 @@ func _run_audit() -> void:
 			record.animation_count
 		])
 		if not record.passed:
-			lines.append("  [color=orange]%s[/color]" % "; ".join(record.issues))
+			lines.append("  [color=orange]%s[/color]" % "; ".join(PackedStringArray(record.issues)))
 	output.text = "\n".join(lines)
 	scan_button.disabled = false
 
@@ -143,6 +143,10 @@ func _inspect_scene(path: String) -> Dictionary:
 		result.issues.append("No MeshInstance3D geometry found")
 	if result.surface_count == 0:
 		result.issues.append("No renderable mesh surfaces found")
+	if path.get_file().begins_with("PLY-") and result.skeleton_count == 0:
+		result.issues.append("Player asset has no Skeleton3D")
+	if path.get_file().begins_with("PLY-") and result.animation_count == 0:
+		result.issues.append("Player asset has no AnimationPlayer clips")
 	if result.material_count == 0:
 		result.issues.append("No surface materials assigned")
 	result.passed = result.issues.is_empty()
