@@ -7,6 +7,7 @@ const RoomPeer = preload("res://scripts/network/online_room_peer.gd")
 const RoomLobbyScene = preload("res://scenes/ui/online_room_lobby.tscn")
 const RoomMatchBridge = preload("res://scripts/network/online_room_match_bridge.gd")
 const MainScene = preload("res://scenes/main.tscn")
+const OnlineTestMatchScene = preload("res://scenes/match/online_network_test_match.tscn")
 
 var failures: int = 0
 
@@ -25,6 +26,7 @@ func _run_tests() -> void:
 	_test_room_codes_and_peer_configuration()
 	_test_room_lobby_scene()
 	_test_main_menu_room_navigation()
+	_test_online_test_match_scene()
 	_test_room_match_packet_validation()
 	_test_session_guardrails()
 	_test_network_player_input()
@@ -75,6 +77,18 @@ func _test_main_menu_room_navigation() -> void:
 	lobby.back_requested.emit()
 	_check(menu.visible and not lobby.visible, "lobby back action returns to main menu")
 	main_scene.queue_free()
+
+func _test_online_test_match_scene() -> void:
+	var match_scene := OnlineTestMatchScene.instantiate()
+	root.add_child(match_scene)
+	_check(match_scene.get_node_or_null("HomePlayer") is PlayerController, "online test match contains a home player controller")
+	_check(match_scene.get_node_or_null("AwayPlayer") is PlayerController, "online test match contains an away player controller")
+	_check(match_scene.get_node_or_null("Ball") is TigerBallBody, "online test match contains the football physics body")
+	var room_peer := RoomPeer.new()
+	root.add_child(room_peer)
+	_check(match_scene.setup_online_room(room_peer), "online test match binds a room peer to player and ball nodes")
+	room_peer.queue_free()
+	match_scene.queue_free()
 
 func _test_room_match_packet_validation() -> void:
 	var valid := RoomMatchBridge.decode_input_packet({"kind": "input", "sequence": 1, "movement": [3.0, 4.0], "buttons": 2})
