@@ -49,7 +49,13 @@ func release_possession() -> void:
 func is_possessed_by(owner: Node3D) -> bool:
 	return possession_owner == owner
 
+func set_possession_offset(offset: Vector3) -> void:
+	possession_offset = offset
+
 func apply_kick(direction: Vector3, power: float, spin_axis: Vector3 = Vector3.UP) -> bool:
+	return apply_kick_profile(direction, power, kick_lift, spin_axis, kick_spin)
+
+func apply_kick_profile(direction: Vector3, power: float, lift: float, spin_axis: Vector3, spin_strength: float) -> bool:
 	if direction.length_squared() < 0.0001 or power <= 0.0:
 		return false
 
@@ -57,11 +63,11 @@ func apply_kick(direction: Vector3, power: float, spin_axis: Vector3 = Vector3.U
 	var strength := clampf(power, 0.0, max_kick_power)
 	var kick_direction := direction.normalized()
 	var impulse := kick_direction * (strength * 12.0)
-	impulse.y += kick_lift * strength
+	impulse.y += maxf(0.0, lift) * strength
 	apply_central_impulse(impulse)
 
-	if spin_axis.length_squared() > 0.0001:
-		apply_torque_impulse(spin_axis.normalized() * strength * kick_spin)
+	if spin_axis.length_squared() > 0.0001 and spin_strength > 0.0:
+		apply_torque_impulse(spin_axis.normalized() * strength * spin_strength)
 	return true
 
 func stop_ball() -> void:
