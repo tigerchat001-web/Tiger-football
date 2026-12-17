@@ -2,6 +2,8 @@ extends SceneTree
 
 const MatchState = preload("res://scripts/match/match_state.gd")
 const MatchFlow = preload("res://scripts/match/match_flow.gd")
+const BallBody = preload("res://scripts/ball/ball_body.gd")
+const PlayerController = preload("res://scripts/players/player_controller.gd")
 
 var failures: int = 0
 
@@ -16,10 +18,19 @@ func _check(condition: bool, message: String) -> void:
 		print("PASS: " + message)
 
 func _run_tests() -> void:
+	await _test_match_lifecycle()
+	await _test_ball_and_player()
+	if failures == 0:
+		print("TIGER FOOTBALL FOUNDATION TESTS: ALL PASSED")
+		quit(0)
+	else:
+		push_error("TIGER FOOTBALL FOUNDATION TESTS FAILED: %d" % failures)
+		quit(1)
+
+func _test_match_lifecycle() -> void:
 	var state = MatchState.new()
 	state.match_minutes_per_half = 1.0
 	root.add_child(state)
-
 	var flow = MatchFlow.new()
 	flow.match_state = state
 	root.add_child(flow)
@@ -27,17 +38,14 @@ func _run_tests() -> void:
 	flow.kickoff()
 	_check(state.is_running and state.period == 1, "kickoff starts first half")
 	_check(state.home_score == 0 and state.away_score == 0, "kickoff resets score")
-
 	state.register_goal(&"home")
 	state.register_goal(&"away")
 	_check(state.home_score == 1 and state.away_score == 1, "both teams can score")
-
 	flow.pause_match()
 	state.register_goal(&"home")
 	_check(state.home_score == 1, "goals are ignored while paused")
 	flow.resume_match()
 	_check(not state.is_paused, "manual pause can be resumed")
-
 	state._process(60.0)
 	_check(state.is_at_half_time(), "first half stops at halftime")
 	_check(state.period == 1, "halftime does not silently advance period")
@@ -45,19 +53,35 @@ func _run_tests() -> void:
 	_check(state.is_at_half_time(), "generic resume cannot bypass halftime")
 	state.register_goal(&"away")
 	_check(state.away_score == 1, "goals are ignored during halftime")
-
 	flow.resume_after_half_time()
 	_check(state.period == 2 and not state.is_paused, "explicit action starts second half")
 	_check(state.get_clock_text() == "00:00", "second-half clock resets display")
 	state._process(60.0)
 	_check(state.is_finished and not state.is_running, "full time ends match")
 	_check(state.home_score == 1 and state.away_score == 1, "final score is preserved")
-
 	state.queue_free()
 	flow.queue_free()
-	if failures == 0:
-		print("MATCH SYSTEM TESTS: ALL PASSED")
-		quit(0)
-	else:
-		push_error("MATCH SYSTEM TESTS FAILED: %d" % failures)
-		quit(1)
+
+func _test_ball_and_player() -> void:
+	var ball = BallBody.new()
+	root.add_child(ball)
+	_check(not ball.apply_kick(Vector3.ZERO, 0.5), "ball rejects zero-direction kick")
+	_check(not ball.apply_kick(Vector3.FORWARD, 0.0), "ball rejects zero-power kick")
+	_check(ball.apply_kick(Vector3.FORWARD, 0.5), "ball accepts valid kick")
+	await physics_frame
+	_check(ball.linear_velocity.length() > 0.0, "valid kick produces ball velocity")
+	ball.stop_ball()
+	_check(ball.linear_velocity == Vector3.ZERO and ball.angular_velocity == Vector3.ZERO, "ball reset clears linear and angular velocity")
+
+	var player = PlayerController.new()
+	root.add_child(player)
+	player.controlled_ball = ball
+	player.kick_range = 2.0
+	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
+	_check(player.try_kick_ball(), "player can kick ball within interaction range")
+	ball.global_position = player.global_position + Vector3(0.0, 0.0, -10.0)
+	_check(not player.try_kick_ball(), "player cannot kick ball outside interaction range")
+	player.can_control = false
+	_check(not player.can_control, "player controller supports disabling user control")
+	player.queue_free()
+	ball.queue_free()
