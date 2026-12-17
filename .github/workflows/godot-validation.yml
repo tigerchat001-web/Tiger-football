@@ -1,0 +1,40 @@
+name: Godot 4.8 validation
+
+on:
+  push:
+    branches:
+      - main
+      - "development/**"
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Import and parse project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+          cache: true
+
+      - name: Confirm engine version
+        shell: bash
+        run: |
+          godot --version
+          godot --version | grep -E '^4\.8'
+
+      - name: Import and parse project
+        run: godot --headless --editor --path . --quit
+
+      - name: Launch main scene headlessly
+        run: godot --headless --path . --quit-after 3
