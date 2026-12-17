@@ -77,8 +77,26 @@ func _test_ball_and_player() -> void:
 	root.add_child(player)
 	player.controlled_ball = ball
 	player.kick_range = 2.0
+	player.control_range = 1.65
 	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
-	_check(player.try_kick_ball(), "player can kick ball within interaction range")
+	_check(player.try_control_ball(), "player gains possession inside control range")
+	_check(ball.is_possessed_by(player), "ball records its current possession owner")
+	_check(not player.try_pass_ball(Vector3.FORWARD) == false, "possessing player can make a pass")
+	_check(ball.possession_owner == null, "pass releases ball possession")
+	await physics_frame
+	_check(ball.linear_velocity.length() > 0.0, "pass produces physical ball movement")
+
+	ball.stop_ball()
+	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
+	_check(player.try_control_ball(), "player can regain a loose ball")
+	_check(player.try_shoot_ball(player.global_position + Vector3(0.0, 0.0, -20.0)), "possessing player can shoot toward a target")
+	_check(ball.possession_owner == null, "shot releases ball possession")
+	await physics_frame
+	_check(ball.linear_velocity.length() > 0.0, "shot produces physical ball movement")
+
+	ball.stop_ball()
+	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
+	_check(player.try_kick_ball(), "legacy player kick remains available inside range")
 	ball.global_position = player.global_position + Vector3(0.0, 0.0, -10.0)
 	_check(not player.try_kick_ball(), "player cannot kick ball outside interaction range")
 	player.can_control = false
