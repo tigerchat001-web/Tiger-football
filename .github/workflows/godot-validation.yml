@@ -41,3 +41,6 @@ jobs:
 
       - name: Run match lifecycle regression tests
         run: godot --headless --path . --script res://tests/match_system_test.gd
+
+      - name: Run online PvP transport regression tests
+        run: godot --headless --path . --script res://tests/online_pvp_test.gd
