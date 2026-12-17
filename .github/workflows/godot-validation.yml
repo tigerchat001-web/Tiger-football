@@ -12,8 +12,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
-    name: Import and parse project
+  editor_import:
+    name: Godot editor import and plugin startup
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
@@ -28,13 +28,30 @@ jobs:
           cache: true
 
       - name: Confirm engine version
-        shell: bash
         run: |
           godot --version
-          godot --version | grep -E '^4\.8'
+          godot --version | grep -E '^4[.]8'
 
-      - name: Import and parse project
+      - name: Import and parse project in editor
         run: godot --headless --editor --path . --quit
+
+  gameplay_regression:
+    name: Runtime, match and online PvP regression
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+          cache: true
+
+      - name: Confirm engine version
+        run: godot --version | grep -E '^4[.]8'
 
       - name: Launch main scene headlessly
         run: godot --headless --path . --quit-after 3
@@ -45,7 +62,14 @@ jobs:
       - name: Run online PvP transport regression tests
         run: godot --headless --path . --script res://tests/online_pvp_test.gd
 
-      - name: Set up Node.js for room signaling tests
+  signaling_service:
+    name: Room signaling service regression
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
