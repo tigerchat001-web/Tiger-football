@@ -239,13 +239,14 @@ func _test_player_selection_and_pad_multitouch() -> void:
 	root.add_child(ball)
 	root.add_child(first)
 	root.add_child(second)
-	first.add_to_group(&"team_home")
-	second.add_to_group(&"team_home")
+	first.add_to_group(&"selection_test_team")
+	second.add_to_group(&"selection_test_team")
 	first.global_position = Vector3(0.0, 0.0, -12.0)
 	second.global_position = Vector3(0.0, 0.0, -3.0)
 	ball.global_position = Vector3(0.0, 0.0, -2.0)
 	var selector = PlayerSelection.new()
 	selector.ball = ball
+	selector.player_group = &"selection_test_team"
 	root.add_child(selector)
 	selector.refresh_players()
 	_check(selector.active_player == first, "selection manager assigns an initial controlled player")
