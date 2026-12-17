@@ -84,3 +84,11 @@ This workflow is a build pipeline only. Its existence does not mean the native l
 
 
 - [Godot 4.8 PR validation run #380](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50118093953) passed on the commit that introduced the reproducible source-build workflow. It confirms the game project, match tests, room transport tests, and Node signaling tests remain green; it does not build or load the native extension.
+
+## Native extension build verification update (2026-12-17)
+
+- Source-build workflow run [#50118465422](https://github.com/tigerchat001-web/Tiger-football/actions/runs/50118465422) completed successfully for both Android ARM64 and Linux x86_64 release targets. The workflow verified the expected `.gdextension` descriptor and shared libraries, then uploaded both artifacts. Android artifact SHA-256: `54f95bd1e80b20b0e426cefc681309e577f55c2ffdba726079bf7b516f29ebd7`.
+- A follow-up workflow now builds both `template_debug` and `template_release` libraries for Android ARM64 and Linux x86_64. It verifies all four libraries, downloads the artifacts, and commits the native addon into the development branch so Godot can load the host-platform debug library and Android export can package the release library.
+- The follow-up run is still in progress. Do not claim the addon is installed until the install job commits it and the resulting branch tree contains the expected files.
+- The Godot 4.8 validation on commit `1b0f70ff63388eab8658c7069fed4c4bd716fcd3` passed project import, main-scene launch, match regression, online PvP regression, and Node signaling tests. This validation ran before the native addon was installed.
+- Still not verified: native extension loading in Godot 4.8, Android ARM64 export/install, live WSS signaling deployment, STUN/TURN connectivity, and a complete match between two physical Android phones on separate internet connections.
