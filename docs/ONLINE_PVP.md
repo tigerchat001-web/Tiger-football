@@ -31,7 +31,10 @@ The signaling service must never accept or broadcast gameplay authority such as 
 ## Godot implementation status
 - scripts/network/room_code.gd normalizes and validates the public room-code format. It deliberately does not generate fake locally valid rooms.
 - scripts/network/online_session.gd and online_match_bridge.gd remain the existing ENet/LAN transport and match bridge foundation.
-- scripts/network/online_room_peer.gd provides the configurable WSS signaling client, WebRTC offer/answer and ICE exchange, and bounded direct gameplay data channel. It requires a valid WSS endpoint and room token.\n- services/room-signaling contains a Node.js rendezvous service with random room codes, peer tokens, one guest slot, expiry, payload limits, rate limits, and health endpoint. It forwards WebRTC negotiation only and rejects gameplay messages.\n- scenes/ui/online_room_lobby.tscn provides reusable create/join/copy/leave controls. Its endpoint must be configured before public rooms can work.\n- TURN credentials, WebRTC match input/snapshot bridge, reconnect handling, main-menu integration, public deployment, and Android two-device tests remain outstanding.
+- scripts/network/online_room_peer.gd provides the configurable WSS signaling client, WebRTC offer/answer and ICE exchange, and bounded direct gameplay data channel. It requires a valid WSS endpoint and room token.
+- services/room-signaling contains a Node.js rendezvous service with random room codes, peer tokens, one guest slot, expiry, payload limits, rate limits, and health endpoint. It forwards WebRTC negotiation only and rejects gameplay messages.
+- scenes/ui/online_room_lobby.tscn provides reusable create/join/copy/leave controls. Its endpoint must be configured before public rooms can work.
+- TURN credentials, WebRTC match input/snapshot bridge, reconnect handling, main-menu integration, public deployment, and Android two-device tests remain outstanding.
 - No live room provider or endpoint is configured. Do not advertise room-code matchmaking as working until the complete flow is connected and tested on two Android devices using separate internet connections.
 
 ## Security and abuse controls
