@@ -81,7 +81,14 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Test on low-memory Android hardware (including 4 GB RAM class devices) and a higher-spec reference device.
 - Definition of done: reproducible release APK/AAB, install/launch/match test evidence, performance report, and no blocking crashes.
 
-## Controls implementation status (in progress)\n- Implemented player APIs for ground, driven, lofted, through, and cross passes; teammate lead selection; and a second-defender call that assigns a defensive target to the nearest eligible teammate.\n- Added a reusable `scenes/ui/virtual_pad.tscn` with multi-touch analogue movement and eFootball-inspired action buttons. It feeds the shared InputMap.\n- The pad is not yet mounted into a complete match HUD; player-switch and pressure are request signals awaiting match-level AI/selection integration. One-two, manual pass aim/power, advanced skill moves, feints, shielding, volleys, headers, goalkeeper controls, and full defensive AI remain future work.\n\n## Engineering and quality gates
+## Controls implementation status (in progress)
+- Implemented ground, driven, lofted, through, lofted-through and cross pass profiles; forward teammate selection; and one-two link/return-pass APIs.
+- Added power, finesse and chip shot profiles, team-aware standing/slide tackle, and body-feint/stepover/roulette movement hooks with a cooldown. Skill animation clips are not yet authored or connected.
+- Second Defender now assigns the nearest eligible teammate and provides an active pursuit/closing movement step toward the opponent carrying the ball.
+- Added `TigerPlayerSelection` to coordinate active-player switching and route the PAD Switch and Press requests into selection/defensive-support logic.
+- Added reusable `scenes/ui/virtual_pad.tscn`: left analogue stick and multi-touch right-side actions. Touch reference counting prevents one finger releasing a button still held by another.
+- The PAD remains a reusable scene, not yet mounted and visually tuned in a complete match HUD. Advanced manual pass aim/power, shielding, volleys, headers, full team AI, goalkeeper positioning/dive animation and animation integration remain future work.
+## Engineering and quality gates
 1. Every feature is implemented on a branch and delivered through a PR.
 2. Every PR states what changed, how it was tested, and what remains unverified.
 3. Run Godot headless project validation and import checks when a Godot 4.8 runner is available.
