@@ -307,7 +307,7 @@ func _test_ball_and_player() -> void:
 	player.controlled_ball = ball
 	player.kick_range = 2.0
 	player.control_range = 1.65
-	ball.global_position = passer.global_position + Vector3(0.0, 0.0, -1.0)
+	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
 	_check(player.try_control_ball(), "player gains possession inside control range")
 	_check(ball.is_possessed_by(player), "ball records its current possession owner")
 	_check(player.try_pass_ball(Vector3.FORWARD), "possessing player can make a pass")
@@ -316,21 +316,21 @@ func _test_ball_and_player() -> void:
 	_check(ball.linear_velocity.length() > 0.0, "pass produces physical ball movement")
 
 	ball.stop_ball()
-	ball.global_position = passer.global_position + Vector3(0.0, 0.0, -1.0)
+	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
 	_check(player.try_control_ball(), "player can regain a loose ball")
 	Input.action_press(&"shield_ball")
 	player._update_owned_ball_offset(false)
 	_check(ball.possession_offset.x > 0.0, "shielding moves ball to protected side of player")
 	Input.action_release(&"shield_ball")
-	_check(player.try_shoot_ball(passer.global_position + Vector3(0.0, 0.0, -20.0)), "possessing player can shoot toward a target")
+	_check(player.try_shoot_ball(player.global_position + Vector3(0.0, 0.0, -20.0)), "possessing player can shoot toward a target")
 	_check(ball.possession_owner == null, "shot releases ball possession")
 	await physics_frame
 	_check(ball.linear_velocity.length() > 0.0, "shot produces physical ball movement")
 
 	ball.stop_ball()
-	ball.global_position = passer.global_position + Vector3(0.0, 0.0, -1.0)
+	ball.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
 	_check(player.try_kick_ball(), "legacy player kick remains available inside range")
-	ball.global_position = passer.global_position + Vector3(0.0, 0.0, -10.0)
+	ball.global_position = player.global_position + Vector3(0.0, 0.0, -10.0)
 	_check(not player.try_kick_ball(), "player cannot kick ball outside interaction range")
 	player.can_control = false
 	_check(not player.can_control, "player controller supports disabling user control")
