@@ -9,7 +9,7 @@ Online PvP uses **room codes and peer-to-peer gameplay**, not a dedicated author
 - The room/signaling service is only a rendezvous service: it stores a temporary room, exchanges WebRTC offer/answer and ICE candidates, and expires abandoned rooms. It must not simulate football, own the ball, calculate goals, or host the match.
 - STUN assists public-address discovery. TURN is a fallback relay for restrictive NAT/mobile networks; when TURN is used, it relays packets but does not run game logic.
 
-A room code alone cannot connect two phones across the public internet. A reachable signaling endpoint and ICE configuration are required. The Godot-side WSS/WebRTC peer adapter is now present, but there is no configured/hosted signaling provider in this repository yet, so internet rooms are not playable until a compatible service is connected and tested.
+A room code alone cannot connect two phones across the public internet. A reachable signaling endpoint and ICE configuration are required. The Godot-side WSS/WebRTC peer adapter is present and a signaling-only WSS service is now deployed on Render; complete internet PvP remains unverified until two-device WebRTC negotiation and gameplay are tested.
 
 ## Transport direction
 - Replace direct public-IP/UDP-port joining as the default internet flow with Godot WebRTC.
@@ -35,8 +35,8 @@ The signaling service must never accept or broadcast gameplay authority such as 
 - services/room-signaling contains a Node.js rendezvous service with random room codes, peer tokens, one guest slot, expiry, payload limits, rate limits, and health endpoint. It forwards WebRTC negotiation only and rejects gameplay messages.
 - scenes/ui/online_room_lobby.tscn provides reusable create/join/copy/leave controls. Its endpoint must be configured before public rooms can work.
 - scripts/network/online_room_match_bridge.gd now sends bounded guest input-intent packets over the WebRTC data channel and sends host-authoritative player/ball snapshots back to the guest. Input sequence, movement magnitude, button mask, and packet shape are validated. This is an initial 20 Hz snapshot / 30 Hz input bridge without interpolation or lag compensation.
-- TURN credentials/fallback validation, reconnect handling, main-menu integration, public deployment, and Android two-device tests remain outstanding.
-- No live room provider or endpoint is configured. Do not advertise room-code matchmaking as working until the complete flow is connected and tested on two Android devices using separate internet connections.
+- TURN credentials/fallback validation, reconnect handling, and Android two-device tests remain outstanding. The public signaling service has since been deployed; see the live deployment update below.
+- A live room-signaling endpoint is now configured. Do not advertise room-code matchmaking as working until the complete flow is tested on two Android devices using separate internet connections.
 
 ## Security and abuse controls
 - Room codes are invite locators, not passwords or proof of identity.
@@ -52,7 +52,7 @@ The signaling service must never accept or broadcast gameplay authority such as 
 - Test restrictive NAT with TURN fallback, packet loss, latency, app background/resume, host disconnect, guest disconnect, and room expiry.
 - Complete a full match with synchronized score, clock, goals, and result on two real Android phones.
 
-- The project main scene now exposes an Online PvP menu entry that opens the room-code lobby and returns to the menu. The WSS URL is read from the project setting `tiger_football/online/signaling_url`; it is intentionally empty until a real secure endpoint is deployed.
+- The project main scene exposes an Online PvP menu entry that opens the room-code lobby and returns to the menu. The WSS URL is read from `tiger_football/online/signaling_url` and is now set to the deployed Render signaling endpoint.
 - CI reports that no default WebRTC extension is configured in its headless Godot runtime. The Godot WebRTC API scripts can parse, but a compatible WebRTC native extension/plugin must be packaged and verified for the actual Android export before peer connections can work on phones.
 
 
