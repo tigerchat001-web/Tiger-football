@@ -2,15 +2,48 @@ extends Node3D
 
 ## TIGER FOOTBALL runtime entry point.
 ## Production pitch, player, ball, and stadium visuals must be authored assets
-## imported as PackedScenes. Do not generate final 3D models from primitives here.
+## imported as PackedScenes. Do not generate final 3D models from primitives.
 
 @export var stadium_scene: PackedScene
 @export var match_ball_scene: PackedScene
+
+@onready var main_menu: Control = $MainMenuLayer/MainMenu
+@onready var online_lobby: TigerOnlineRoomLobby = $MainMenuLayer/OnlineRoomLobby
+@onready var online_button: Button = $MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox/OnlineButton
+@onready var exit_button: Button = $MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox/ExitButton
+@onready var menu_status: Label = $MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox/MenuStatus
 
 func _ready() -> void:
 	_setup_environment()
 	_setup_camera()
 	_load_authored_scenes()
+	_setup_navigation()
+
+func _setup_navigation() -> void:
+	online_button.pressed.connect(_on_online_pressed)
+	exit_button.pressed.connect(_on_exit_pressed)
+	online_lobby.back_requested.connect(_on_lobby_back_requested)
+	online_lobby.room_peer.peer_connected.connect(_on_online_peer_connected)
+	var endpoint := str(ProjectSettings.get_setting("tiger_football/online/signaling_url", ""))
+	if endpoint.is_empty():
+		menu_status.text = "Room-code PvP is prepared. Configure a secure WSS signaling URL to play online."
+	else:
+		menu_status.text = "Create a room or join a friend using a room code."
+
+func _on_online_pressed() -> void:
+	main_menu.hide()
+	online_lobby.show()
+
+func _on_lobby_back_requested() -> void:
+	online_lobby.room_peer.leave_room()
+	online_lobby.hide()
+	main_menu.show()
+
+func _on_online_peer_connected() -> void:
+	online_lobby.status_label.text = "Opponent connected. Direct WebRTC link is ready. Match scene integration is the next step."
+
+func _on_exit_pressed() -> void:
+	get_tree().quit()
 
 func _setup_environment() -> void:
 	var world := WorldEnvironment.new()
