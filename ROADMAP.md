@@ -68,7 +68,7 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Exhibition/quick match, tournament, league/season, training, and local practice as staged deliverables.
 - Team selection, squad management, player attributes, formations, difficulty, match settings, rewards, and save data.
 - PvP is a first-class game mode: local two-human PvP has an initial controller foundation (`TigerPvPMatch`) with separate Player 1/Player 2 input profiles, opposing team groups, shared-ball ownership/tackling rules, and score/result signals. The second keyboard profile uses IJKL movement plus a separate action set; a mirrored Player 2 virtual-pad profile is available for a future split-screen/two-device UI layout.
-- Online PvP uses room codes and WebRTC peer-to-peer gameplay, not a dedicated gameplay server. A temporary signaling service handles room discovery and WebRTC negotiation only; the host phone simulates the match. NAT traversal, signaling, reconnect handling, host-cheat limitations, and two-device tests must be completed before advertising online matches. Local PvP must never be labelled online.
+- Online PvP uses room codes and WebRTC peer-to-peer gameplay, not a dedicated gameplay server. A temporary WSS signaling service handles room discovery and WebRTC negotiation only; the host phone simulates the match. The initial Godot-side WSS/WebRTC peer adapter is implemented, but no live signaling service is configured and the peer channel is not yet connected to the match input/snapshot bridge. NAT traversal, TURN fallback, reconnect handling, host-cheat limitations, and two-device tests must be completed before advertising online matches. Local PvP must never be labelled online.
 - Definition of done: each released mode has complete menus, valid state transitions, save/load tests, and no mock-only buttons.
 
 ### M8 — UI, audio, and presentation
@@ -102,7 +102,7 @@ Build a realistic, 3D, eFootball-inspired football game for Android in landscape
 - Added `TigerPvPMatch` in `scripts/match/pvp_match.gd` to configure two human-controlled players on opposing team groups, share the match ball, record goals, and emit a winner/draw result.
 - `TigerPlayerController.input_profile` selects independent Player 1 or Player 2 actions. Player 2 uses `p2_*` InputMap actions so both players can control separate characters in a local keyboard test.
 - `TigerVirtualPad` accepts a Player 2 profile and mirrored layout. A proper touch-friendly two-player screen layout and device validation are still required; do not claim this is complete mobile PvP UI.
-- Current implementation is local PvP groundwork only. It is not online networking, matchmaking, or anti-cheat. Online PvP must use an authoritative server and is not yet implemented.
+- Current implementation is local PvP groundwork only. It is not online networking, matchmaking, or anti-cheat. Online PvP is being implemented as room-code WebRTC peer-to-peer; the signaling service is rendezvous-only, not a gameplay server. The WSS/WebRTC adapter exists but no live endpoint or playable online match is verified yet.
 - Goal detection is not yet connected to `TigerPvPMatch.record_goal`; match scene integration and automated PvP gameplay tests remain required.
 
 ## Engineering and quality gates
