@@ -22,9 +22,9 @@ const ACTION_BITS := {
 	&"jockey": 1 << 23,
 }
 
-@export var room_peer
-@export var home_player
-@export var away_player
+@export var room_peer: Node
+@export var home_player: CharacterBody3D
+@export var away_player: CharacterBody3D
 @export var ball: RigidBody3D
 @export_range(5.0, 30.0, 1.0) var snapshot_rate_hz := 20.0
 @export_range(5.0, 60.0, 1.0) var guest_input_rate_hz := 30.0
