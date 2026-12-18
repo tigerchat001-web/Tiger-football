@@ -32,8 +32,55 @@ jobs:
           godot --version
           godot --version | grep -E '^4[.]8'
 
-      - name: Import and parse project in editor
-        run: godot --headless --editor --path . --quit
+      - name: Isolate editor shutdown crash (plugin on/off and clean project)
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/godot-clean-project
+          printf '[application]\nconfig/name="Godot CI baseline"\n' > /tmp/godot-clean-project/project.godot
+          godot --headless --editor --path /tmp/godot-clean-project --quit
+          clean_status=$?
+
+          cp project.godot /tmp/project-plugin-on.godot
+          cp project.godot /tmp/project-plugin-off.godot
+          sed -i 's|enabled=PackedStringArray("res://addons/tiger_asset_audit/plugin.cfg")|enabled=PackedStringArray()|' /tmp/project-plugin-off.godot
+
+          mkdir -p /tmp/tiger-plugin-off
+          cp -a . /tmp/tiger-plugin-off/project
+          cp /tmp/project-plugin-off.godot /tmp/tiger-plugin-off/project/project.godot
+          godot --headless --editor --path /tmp/tiger-plugin-off/project --quit
+          plugin_off_status=$?
+
+          godot --headless --editor --path . --quit
+          plugin_on_status=$?
+          set -e
+
+          printf 'clean_project_exit=%s\nplugin_disabled_exit=%s\nplugin_enabled_exit=%s\n' "$clean_status" "$plugin_off_status" "$plugin_on_status" | tee /tmp/godot-editor-diagnostic.txt
+
+          if [ "$clean_status" -ne 0 ]; then
+            echo "::error::Godot editor crashes even on an empty project; investigate runner/engine baseline."
+            exit 1
+          fi
+          if [ "$plugin_off_status" -ne 0 ] && [ "$plugin_on_status" -ne 0 ]; then
+            echo "::error::The crash persists with the audit plugin disabled; inspect project import/resources or engine compatibility."
+            exit 1
+          fi
+          if [ "$plugin_off_status" -eq 0 ] && [ "$plugin_on_status" -ne 0 ]; then
+            echo "::error::The audit plugin is isolated as the editor shutdown crash source."
+            exit 1
+          fi
+          if [ "$plugin_off_status" -ne 0 ] && [ "$plugin_on_status" -eq 0 ]; then
+            echo "::error::Unexpected result: plugin-enabled project passes but plugin-disabled project fails."
+            exit 1
+          fi
+
+      - name: Upload editor diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-editor-shutdown-diagnostic
+          path: /tmp/godot-editor-diagnostic.txt
+          if-no-files-found: ignore
 
   gameplay_regression:
     name: Runtime, match and online PvP regression
@@ -53,10 +100,6 @@ jobs:
       - name: Confirm engine version
         run: godot --version | grep -E '^4[.]8'
 
-      # Populate Godot's global class registry before runtime-only tests.
-      # On this hosted runner the editor currently aborts during shutdown (134)
-      # after completing filesystem scan/class registration. Keep the editor
-      # job separately red until that shutdown crash is resolved.
       - name: Prepare Godot global class registry
         shell: bash
         run: |
