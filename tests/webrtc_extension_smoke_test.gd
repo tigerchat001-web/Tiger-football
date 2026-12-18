@@ -1,11 +1,13 @@
 extends SceneTree
 
 const EXTENSION_PATH := "res://addons/webrtc_native/webrtc_native.gdextension"
+const NATIVE_PEER_CLASS := "WebRTCLibPeerConnection"
 
 func _initialize() -> void:
-	# ClassDB exposes Godot's abstract WebRTC fallback even when the native
-	# extension is absent, so class_exists()/instantiate()/close() alone are
-	# not a valid native-extension smoke test.
+	# The base WebRTCPeerConnection class is abstract. Instantiating it directly
+	# bypasses WebRTCPeerConnection.create() and does not prove the native
+	# implementation is registered. Test the concrete class registered by the
+	# upstream godotengine/webrtc-native extension instead.
 	if not FileAccess.file_exists(EXTENSION_PATH):
 		_fail("Native WebRTC GDExtension descriptor is missing.")
 		return
@@ -13,16 +15,16 @@ func _initialize() -> void:
 		_fail("Native WebRTC GDExtension did not load: " + EXTENSION_PATH)
 		return
 
-	if not ClassDB.class_exists("WebRTCPeerConnection"):
-		_fail("WebRTCPeerConnection class is not registered.")
+	if not ClassDB.class_exists(NATIVE_PEER_CLASS):
+		_fail("Native peer implementation class is not registered: " + NATIVE_PEER_CLASS)
 		return
-	if not ClassDB.class_exists("WebRTCDataChannel"):
-		_fail("WebRTCDataChannel class is not registered.")
+	if not ClassDB.class_exists("WebRTCLibDataChannel"):
+		_fail("Native data channel implementation class is not registered.")
 		return
 
-	var peer = ClassDB.instantiate("WebRTCPeerConnection")
+	var peer = ClassDB.instantiate(NATIVE_PEER_CLASS)
 	if peer == null:
-		_fail("Could not instantiate WebRTCPeerConnection.")
+		_fail("Could not instantiate native peer implementation.")
 		return
 
 	var init_error: int = peer.initialize({
@@ -35,7 +37,7 @@ func _initialize() -> void:
 
 	peer.poll()
 	peer.close()
-	print("TIGER FOOTBALL WEBRTC NATIVE EXTENSION: LOADED AND INITIALIZED")
+	print("TIGER FOOTBALL WEBRTC NATIVE EXTENSION: CONCRETE IMPLEMENTATION LOADED AND INITIALIZED")
 	quit(0)
 
 func _fail(message: String) -> void:
