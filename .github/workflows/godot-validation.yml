@@ -45,9 +45,17 @@ jobs:
           cp project.godot /tmp/project-plugin-off.godot
           sed -i 's|enabled=PackedStringArray("res://addons/tiger_asset_audit/plugin.cfg")|enabled=PackedStringArray()|' /tmp/project-plugin-off.godot
 
-          mkdir -p /tmp/tiger-plugin-off
-          cp -a . /tmp/tiger-plugin-off/project
+          mkdir -p /tmp/tiger-plugin-off/project /tmp/tiger-extension-off/project
+          cp -a . /tmp/tiger-plugin-off/project/
+          cp -a . /tmp/tiger-extension-off/project/
+          rm -rf /tmp/tiger-plugin-off/project/.godot /tmp/tiger-extension-off/project/.godot
           cp /tmp/project-plugin-off.godot /tmp/tiger-plugin-off/project/project.godot
+
+          # Test whether the native WebRTC GDExtension causes the editor abort.
+          mv /tmp/tiger-extension-off/project/addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc_native.gdextension.disabled
+          godot --headless --editor --path /tmp/tiger-extension-off/project --quit
+          extension_off_status=$?
+
           godot --headless --editor --path /tmp/tiger-plugin-off/project --quit
           plugin_off_status=$?
 
@@ -55,10 +63,18 @@ jobs:
           plugin_on_status=$?
           set -e
 
-          printf 'clean_project_exit=%s\nplugin_disabled_exit=%s\nplugin_enabled_exit=%s\n' "$clean_status" "$plugin_off_status" "$plugin_on_status" | tee /tmp/godot-editor-diagnostic.txt
+          printf 'clean_project_exit=%s\\nplugin_disabled_exit=%s\\nextension_disabled_exit=%s\\nplugin_enabled_exit=%s\\n' "$clean_status" "$plugin_off_status" "$extension_off_status" "$plugin_on_status" | tee /tmp/godot-editor-diagnostic.txt
 
           if [ "$clean_status" -ne 0 ]; then
             echo "::error::Godot editor crashes even on an empty project; investigate runner/engine baseline."
+            exit 1
+          fi
+          if [ "$extension_off_status" -eq 0 ] && [ "$plugin_off_status" -ne 0 ]; then
+            echo "::error::Native WebRTC GDExtension is isolated as the editor crash source; fix its lifecycle/build compatibility."
+            exit 1
+          fi
+          if [ "$extension_off_status" -ne 0 ] && [ "$plugin_off_status" -ne 0 ]; then
+            echo "::error::The project still crashes with the audit plugin and WebRTC GDExtension disabled; inspect project resources/importers."
             exit 1
           fi
           if [ "$plugin_off_status" -ne 0 ] && [ "$plugin_on_status" -ne 0 ]; then
