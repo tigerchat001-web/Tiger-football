@@ -40,9 +40,16 @@ func _enter_tree() -> void:
 	output.text = "[i]Ready. Add authored model scenes, then run the audit.[/i]"
 
 func _exit_tree() -> void:
+	# EditorPlugin docks are owned by the editor until explicitly detached.
+	# Free synchronously after detaching: a queued free can outlive the plugin
+	# during headless editor shutdown and leave the editor tearing down a dock
+	# whose deferred deletion is still pending.
 	if is_instance_valid(dock):
 		remove_control_from_docks(dock)
-		dock.queue_free()
+		dock.free()
+	dock = null
+	output = null
+	scan_button = null
 
 func _run_audit() -> void:
 	scan_button.disabled = true
