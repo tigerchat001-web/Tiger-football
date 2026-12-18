@@ -50,6 +50,7 @@ jobs:
           cp -a . /tmp/tiger-extension-off/project/
           rm -rf /tmp/tiger-plugin-off/project/.godot /tmp/tiger-extension-off/project/.godot
           cp /tmp/project-plugin-off.godot /tmp/tiger-plugin-off/project/project.godot
+          cp /tmp/project-plugin-off.godot /tmp/tiger-extension-off/project/project.godot
 
           # Test whether the native WebRTC GDExtension causes the editor abort.
           mv /tmp/tiger-extension-off/project/addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc_native.gdextension.disabled
