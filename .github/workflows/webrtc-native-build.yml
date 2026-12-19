@@ -43,6 +43,21 @@ jobs:
             https://github.com/godotengine/webrtc-native.git third_party/webrtc-native
           git -C third_party/webrtc-native submodule status --recursive
 
+      - name: Remove unused global WebRTC default-factory hook
+        working-directory: third_party/webrtc-native
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("src/register_types.cpp")
+          source = path.read_text()
+          target = 'WebRTCPeerConnection::set_default_extension("WebRTCLibPeerConnection");'
+          if source.count(target) != 1:
+              raise SystemExit("Expected exactly one upstream default-factory registration; refusing an unsafe patch.")
+          source = source.replace(target, "// TIGER FOOTBALL: the game instantiates WebRTCLibPeerConnection directly via ClassDB.")
+          path.write_text(source)
+          print("Removed unused global default-factory registration; concrete ClassDB registration remains intact.")
+          PY
+
       - name: Install build tools
         run: |
           sudo apt-get update
@@ -129,6 +144,7 @@ jobs:
           cp -R /tmp/webrtc-native/lib addons/webrtc_native/
           find addons/webrtc_native -type f -print
           godot --version | grep -E '^4[.]8'
+          timeout 45s godot --headless --editor --path . --quit
           # First isolate the native extension in a clean, plugin-free Godot project.
           mkdir -p /tmp/webrtc-isolated/addons/webrtc_native /tmp/webrtc-isolated/tests
           cp addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc-isolated/addons/webrtc_native/
