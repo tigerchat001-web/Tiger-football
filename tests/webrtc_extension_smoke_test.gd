@@ -31,7 +31,7 @@ func _initialize() -> void:
 		_fail("Could not instantiate native peer implementation: " + NATIVE_PEER_CLASS)
 		return
 	if peer.get_class() != NATIVE_PEER_CLASS:
-		_fail("WebRTC factory returned %s instead of %s." % [peer.get_class(), NATIVE_PEER_CLASS])
+		_fail("ClassDB instantiated %s instead of %s." % [peer.get_class(), NATIVE_PEER_CLASS])
 		return
 
 	var init_error: int = peer.initialize({
