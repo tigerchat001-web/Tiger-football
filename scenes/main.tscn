@@ -1,0 +1,81 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/online_room_lobby.tscn" id="2_lobby"]
+
+[node name="TigerFootball" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="MainMenuLayer" type="CanvasLayer" parent="."]
+
+[node name="OnlineRoomLobby" parent="MainMenuLayer" instance=ExtResource("2_lobby")]
+visible = false
+
+[node name="MainMenu" type="Control" parent="MainMenuLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="MainMenuLayer/MainMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.015, 0.045, 0.035, 0.86)
+
+[node name="Center" type="CenterContainer" parent="MainMenuLayer/MainMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="MainMenuLayer/MainMenu/Center"]
+custom_minimum_size = Vector2(600, 460)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="MainMenuLayer/MainMenu/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 32
+
+[node name="MenuVBox" type="VBoxContainer" parent="MainMenuLayer/MainMenu/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="GameTitle" type="Label" parent="MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "TIGER FOOTBALL"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox"]
+layout_mode = 2
+text = "THE BEAUTIFUL GAME"
+horizontal_alignment = 1
+
+[node name="OnlineButton" type="Button" parent="MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "ONLINE PvP — PLAY WITH A FRIEND"
+
+[node name="MenuStatus" type="Label" parent="MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "Room-code matchmaking • Direct peer-to-peer"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ExitButton" type="Button" parent="MainMenuLayer/MainMenu/Center/Panel/Margin/MenuVBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "EXIT"

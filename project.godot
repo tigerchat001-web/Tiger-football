@@ -1,0 +1,175 @@
+; TIGER FOOTBALL - Godot 4.8
+config_version=5
+
+[application]
+config/name="TIGER FOOTBALL"
+run/main_scene="res://scenes/main.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/handheld/orientation=1
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.035, 0.12, 0.075, 1)
+
+[editor_plugins]
+
+# Godot editor dock for structural review of imported 3D model scenes.
+enabled=PackedStringArray("res://addons/tiger_asset_audit/plugin.cfg")
+
+[input]
+
+move_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":65)]
+}
+move_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":68)]
+}
+move_forward={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":87)]
+}
+move_back={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
+sprint={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194325)]
+}
+kick={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":32)]
+}
+control_ball={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+pass_ball={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":81)]
+}
+
+tackle={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":67)]
+}
+
+pass_through={
+"deadzone": 0.2,
+"events": []
+}
+pass_lofted={
+"deadzone": 0.2,
+"events": []
+}
+pass_driven={
+"deadzone": 0.2,
+"events": []
+}
+cross_ball={
+"deadzone": 0.2,
+"events": []
+}
+slide_tackle={
+"deadzone": 0.2,
+"events": []
+}
+call_second_defender={
+"deadzone": 0.2,
+"events": []
+}
+finesse_shot={
+"deadzone": 0.2,
+"events": []
+}
+chip_shot={
+"deadzone": 0.2,
+"events": []
+}
+switch_player={
+"deadzone": 0.2,
+"events": []
+}
+pressure={
+"deadzone": 0.2,
+"events": []
+}
+one_two={
+"deadzone": 0.2,
+"events": []
+}
+skill_feint={
+"deadzone": 0.2,
+"events": []
+}
+shield_ball={
+"deadzone": 0.2,
+"events": []
+}
+skill_stepover={
+"deadzone": 0.2,
+"events": []
+}
+skill_roulette={
+"deadzone": 0.2,
+"events": []
+}
+volley_shot={
+"deadzone": 0.2,
+"events": []
+}
+header_shot={
+"deadzone": 0.2,
+"events": []
+}
+pass_lofted_through={
+"deadzone": 0.2,
+"events": []
+}
+jockey={
+"deadzone": 0.2,
+"events": []
+}
+
+; Local PvP: Player 2 uses IJKL movement and the right-side action keys.
+p2_move_left={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":74)]}
+p2_move_right={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":76)]}
+p2_move_forward={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":73)]}
+p2_move_back={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":75)]}
+p2_sprint={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":89)]}
+p2_kick={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":79)]}
+p2_control_ball={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":80)]}
+p2_pass_ball={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":85)]}
+p2_tackle={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":66)]}
+p2_pass_through={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":72)]}
+p2_pass_lofted={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":71)]}
+p2_pass_driven={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":70)]}
+p2_cross_ball={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":86)]}
+p2_slide_tackle={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":78)]}
+p2_call_second_defender={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":77)]}
+p2_finesse_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":82)]}
+p2_chip_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":84)]}
+p2_switch_player={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":55)]}
+p2_pressure={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":67)]}
+p2_one_two={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":88)]}
+p2_skill_feint={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":90)]}
+p2_shield_ball={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":65)]}
+p2_skill_stepover={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":49)]}
+p2_skill_roulette={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":50)]}
+p2_volley_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":51)]}
+p2_header_shot={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":52)]}
+p2_pass_lofted_through={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":53)]}
+p2_jockey={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":54)]}
+
+[tiger_football]
+online/signaling_url="wss://tiger-football-room-signaling.onrender.com/signal"

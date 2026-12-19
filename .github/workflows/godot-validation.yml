@@ -1,0 +1,205 @@
+name: Godot 4.8 validation
+
+on:
+  push:
+    branches:
+      - main
+      - "development/**"
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  editor_import:
+    name: Godot editor import and plugin startup
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+          cache: true
+
+      - name: Confirm engine version
+        run: |
+          godot --version
+          godot --version | grep -E '^4[.]8'
+
+      - name: Isolate editor shutdown crash (plugin on/off and clean project)
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/godot-clean-project
+          printf '[application]\nconfig/name="Godot CI baseline"\n' > /tmp/godot-clean-project/project.godot
+          timeout 45s godot --headless --editor --path /tmp/godot-clean-project --quit
+          clean_status=$?
+
+          cp project.godot /tmp/project-plugin-on.godot
+          cp project.godot /tmp/project-plugin-off.godot
+          sed -i 's|enabled=PackedStringArray("res://addons/tiger_asset_audit/plugin.cfg")|enabled=PackedStringArray()|' /tmp/project-plugin-off.godot
+
+          mkdir -p /tmp/tiger-plugin-off/project /tmp/tiger-extension-off/project /tmp/tiger-release-binary/project
+          cp -a . /tmp/tiger-plugin-off/project/
+          cp -a . /tmp/tiger-extension-off/project/
+          cp -a . /tmp/tiger-release-binary/project/
+          rm -rf /tmp/tiger-plugin-off/project/.godot /tmp/tiger-extension-off/project/.godot /tmp/tiger-release-binary/project/.godot
+          cp /tmp/project-plugin-off.godot /tmp/tiger-plugin-off/project/project.godot
+          cp /tmp/project-plugin-off.godot /tmp/tiger-extension-off/project/project.godot
+          cp /tmp/project-plugin-off.godot /tmp/tiger-release-binary/project/project.godot
+
+          # Test whether the native WebRTC GDExtension causes the editor abort.
+          mv /tmp/tiger-extension-off/project/addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc_native.gdextension.disabled
+          timeout 45s godot --headless --editor --path /tmp/tiger-extension-off/project --quit
+          extension_off_status=$?
+
+          # Compare the Linux debug library against the release library loaded in editor mode.
+          cp /tmp/tiger-release-binary/project/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so /tmp/tiger-release-binary/project/addons/webrtc_native/lib/libwebrtc_native.linux.template_debug.x86_64.so
+          timeout 45s godot --headless --editor --path /tmp/tiger-release-binary/project --quit
+          release_binary_status=$?
+
+          timeout 45s godot --headless --editor --path /tmp/tiger-plugin-off/project --quit
+          plugin_off_status=$?
+
+          timeout 45s godot --headless --editor --path . --quit
+          plugin_on_status=$?
+          set -e
+
+          printf 'clean_project_exit=%s\\nplugin_disabled_exit=%s\\nextension_disabled_exit=%s\\nrelease_binary_editor_exit=%s\\nplugin_enabled_exit=%s\\n' "$clean_status" "$plugin_off_status" "$extension_off_status" "$release_binary_status" "$plugin_on_status" | tee /tmp/godot-editor-diagnostic.txt
+
+          if [ "$clean_status" -ne 0 ]; then
+            echo "::error::Godot editor crashes even on an empty project; investigate runner/engine baseline."
+            exit 1
+          fi
+          if [ "$extension_off_status" -eq 0 ] && [ "$plugin_off_status" -ne 0 ]; then
+            if [ "$release_binary_status" -eq 0 ]; then
+              echo "::error::The WebRTC Linux debug binary is isolated as the editor crash source; release binary passes the editor check."
+            else
+              echo "::error::The WebRTC GDExtension is isolated as the editor crash source; both debug and release library variants fail."
+            fi
+            exit 1
+          fi
+          if [ "$extension_off_status" -ne 0 ] && [ "$plugin_off_status" -ne 0 ]; then
+            echo "::error::The project still crashes with the audit plugin and WebRTC GDExtension disabled; inspect project resources/importers."
+            exit 1
+          fi
+          if [ "$plugin_off_status" -ne 0 ] && [ "$plugin_on_status" -ne 0 ]; then
+            echo "::error::The crash persists with the audit plugin disabled; inspect project import/resources or engine compatibility."
+            exit 1
+          fi
+          if [ "$plugin_off_status" -eq 0 ] && [ "$plugin_on_status" -ne 0 ]; then
+            echo "::error::The audit plugin is isolated as the editor shutdown crash source."
+            exit 1
+          fi
+          if [ "$plugin_off_status" -ne 0 ] && [ "$plugin_on_status" -eq 0 ]; then
+            echo "::error::Unexpected result: plugin-enabled project passes but plugin-disabled project fails."
+            exit 1
+          fi
+
+      - name: Capture native editor shutdown backtrace
+        if: failure()
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdb
+          mkdir -p /tmp/tiger-gdb/project
+          cp -a . /tmp/tiger-gdb/project/
+          rm -rf /tmp/tiger-gdb/project/.godot
+          sed -i 's|enabled=PackedStringArray("res://addons/tiger_asset_audit/plugin.cfg")|enabled=PackedStringArray()|' /tmp/tiger-gdb/project/project.godot
+          set +e
+          timeout --signal=INT --kill-after=10s 60s gdb --batch -q \
+            -ex 'set pagination off' \
+            -ex 'set print thread-events off' \
+            -ex run \
+            -ex 'info symbol $pc' \
+            -ex 'x/24i $pc-48' \
+            -ex 'info sharedlibrary' \
+            -ex 'info proc mappings' \
+            -ex 'thread apply all bt full' \
+            --args godot --headless --editor --path /tmp/tiger-gdb/project --quit > /tmp/godot-editor-backtrace.txt 2>&1
+          status=$?
+          echo "gdb_exit_status=$status"
+          echo "===== GDB crash header and address mapping ====="
+          sed -n '1,220p' /tmp/godot-editor-backtrace.txt
+          echo "===== GDB thread backtrace tail ====="
+          tail -n 180 /tmp/godot-editor-backtrace.txt
+          exit 0
+
+      - name: Upload editor diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-editor-shutdown-diagnostic
+          path: |
+            /tmp/godot-editor-diagnostic.txt
+            /tmp/godot-editor-backtrace.txt
+          if-no-files-found: ignore
+
+  gameplay_regression:
+    name: Runtime, match and online PvP regression
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+          cache: true
+
+      - name: Confirm engine version
+        run: godot --version | grep -E '^4[.]8'
+
+      - name: Prepare Godot global class registry
+        shell: bash
+        run: |
+          set +e
+          godot --headless --editor --path . --quit
+          editor_status=$?
+          set -e
+          if [ ! -s .godot/global_script_class_cache.cfg ]; then
+            echo "Godot did not generate its global script class cache (editor exit: $editor_status)."
+            exit 1
+          fi
+          echo "Global script class cache generated; editor exit was $editor_status."
+
+      - name: Smoke test concrete native WebRTC peer
+        run: godot --headless --path . --script res://tests/webrtc_extension_smoke_test.gd
+
+      - name: Launch main scene headlessly
+        run: godot --headless --path . --quit-after 3
+
+      - name: Run match lifecycle regression tests
+        run: godot --headless --path . --script res://tests/match_system_test.gd
+
+      - name: Run online PvP transport regression tests
+        run: godot --headless --path . --script res://tests/online_pvp_test.gd
+
+  signaling_service:
+    name: Room signaling service regression
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install room signaling dependencies
+        working-directory: services/room-signaling
+        run: npm install --no-audit --no-fund
+
+      - name: Test room signaling service
+        working-directory: services/room-signaling
+        run: npm test

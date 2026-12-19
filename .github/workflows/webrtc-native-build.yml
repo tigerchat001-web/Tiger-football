@@ -1,0 +1,175 @@
+name: Build official WebRTC native extension
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "development/**"
+    paths:
+      - ".github/workflows/webrtc-native-build.yml"
+      - ".github/webrtc-native-build.trigger"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build WebRTC native (${{ matrix.platform }} / ${{ matrix.arch }})
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            arch: arm64
+            ndk: true
+          - platform: linux
+            arch: x86_64
+            ndk: false
+    steps:
+      - name: Checkout TIGER FOOTBALL
+        uses: actions/checkout@v4
+
+      - name: Install Android NDK
+        if: matrix.ndk
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28b
+          link-to-sdk: true
+
+      - name: Checkout official WebRTC native source and pinned submodules
+        run: |
+          git clone --branch 1.2.2-stable --depth 1 --recurse-submodules \
+            https://github.com/godotengine/webrtc-native.git third_party/webrtc-native
+          git -C third_party/webrtc-native submodule status --recursive
+
+      - name: Remove unused global WebRTC default-factory hook
+        working-directory: third_party/webrtc-native
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("src/register_types.cpp")
+          source = path.read_text()
+          target = 'WebRTCPeerConnection::set_default_extension("WebRTCLibPeerConnection");'
+          if source.count(target) != 1:
+              raise SystemExit("Expected exactly one upstream default-factory registration; refusing an unsafe patch.")
+          source = source.replace(target, "// TIGER FOOTBALL: the game instantiates WebRTCLibPeerConnection directly via ClassDB.")
+          path.write_text(source)
+          print("Removed unused global default-factory registration; concrete ClassDB registration remains intact.")
+          PY
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build pkg-config
+          python -m pip install --upgrade pip scons
+
+      - name: Build official Android ARM64 release extension
+        if: matrix.platform == 'android'
+        working-directory: third_party/webrtc-native
+        env:
+          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          test -n "$ANDROID_NDK_ROOT"
+          test -d "$ANDROID_NDK_ROOT"
+          scons platform=android arch=arm64 target=template_debug godot_version=4 --jobs=2
+          scons platform=android arch=arm64 target=template_release godot_version=4 --jobs=2
+
+      - name: Build official Linux x86_64 release extension
+        if: matrix.platform == 'linux'
+        working-directory: third_party/webrtc-native
+        run: |
+          scons platform=linux arch=x86_64 target=template_debug godot_version=4 --jobs=2
+          scons platform=linux arch=x86_64 target=template_release godot_version=4 --jobs=2
+
+      - name: Verify expected extension outputs
+        working-directory: third_party/webrtc-native
+        run: |
+          test -f bin/extension/addons/webrtc_native/webrtc_native.gdextension
+          find bin/extension/addons/webrtc_native -maxdepth 3 -type f -print
+          if [ "${{ matrix.platform }}" = "android" ]; then
+            test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_debug.arm64.so
+            test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_release.arm64.so
+            readelf -h bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_debug.arm64.so | grep -q "AArch64"
+            readelf -h bin/extension/addons/webrtc_native/lib/libwebrtc_native.android.template_release.arm64.so | grep -q "AArch64"
+          else
+            test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_debug.x86_64.so
+            test -f bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so
+            readelf -h bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_debug.x86_64.so | grep -q "Advanced Micro Devices X86-64"
+            readelf -h bin/extension/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so | grep -q "Advanced Micro Devices X86-64"
+          fi
+
+      - name: Upload built extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: webrtc-native-1.2.2-${{ matrix.platform }}-${{ matrix.arch }}
+          path: third_party/webrtc-native/bin/extension/addons/webrtc_native/
+          if-no-files-found: error
+          retention-days: 14
+
+  install:
+    name: Install verified WebRTC binaries into development branch
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Download Android and Linux build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: webrtc-native-1.2.2-*
+          path: /tmp/webrtc-native
+          merge-multiple: true
+
+      - name: Install Godot 4.8 for native extension smoke tests
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+          cache: true
+
+      - name: Install extension files
+        run: |
+          test -f /tmp/webrtc-native/webrtc_native.gdextension
+          test -f /tmp/webrtc-native/lib/libwebrtc_native.android.template_debug.arm64.so
+          test -f /tmp/webrtc-native/lib/libwebrtc_native.android.template_release.arm64.so
+          test -f /tmp/webrtc-native/lib/libwebrtc_native.linux.template_debug.x86_64.so
+          test -f /tmp/webrtc-native/lib/libwebrtc_native.linux.template_release.x86_64.so
+          mkdir -p addons/webrtc_native
+          cp /tmp/webrtc-native/webrtc_native.gdextension addons/webrtc_native/
+          cp -R /tmp/webrtc-native/lib addons/webrtc_native/
+          find addons/webrtc_native -type f -print
+          godot --version | grep -E '^4[.]8'
+          timeout 45s godot --headless --editor --path . --quit
+          # First isolate the native extension in a clean, plugin-free Godot project.
+          mkdir -p /tmp/webrtc-isolated/addons/webrtc_native /tmp/webrtc-isolated/tests
+          cp addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc-isolated/addons/webrtc_native/
+          cp -R addons/webrtc_native/lib /tmp/webrtc-isolated/addons/webrtc_native/
+          cp tests/webrtc_extension_smoke_test.gd /tmp/webrtc-isolated/tests/
+          printf '[application]\\nconfig/name="WebRTC isolated smoke"\\n' > /tmp/webrtc-isolated/project.godot
+          # Run the native extension smoke test directly. The Godot 4.8
+          # headless editor currently aborts on hosted Ubuntu even in an
+          # empty project; runtime loading is independently exercised here.
+          godot --headless --path /tmp/webrtc-isolated --script res://tests/webrtc_extension_smoke_test.gd
+          godot --headless --path . --script res://tests/webrtc_extension_smoke_test.gd
+          godot --headless --path . --quit-after 3
+          godot --headless --path . --script res://tests/match_system_test.gd
+          godot --headless --path . --script res://tests/online_pvp_test.gd
+          git status --short
+
+      - name: Commit verified native extension
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f addons/webrtc_native
+          if git diff --cached --quiet; then
+            echo "No extension changes to commit."
+            exit 0
+          fi
+          git commit -m "Install verified WebRTC native extension 1.2.2"
+          git push origin "HEAD:${{ github.ref_name }}"
