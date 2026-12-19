@@ -38,7 +38,7 @@ jobs:
           set +e
           mkdir -p /tmp/godot-clean-project
           printf '[application]\nconfig/name="Godot CI baseline"\n' > /tmp/godot-clean-project/project.godot
-          godot --headless --editor --path /tmp/godot-clean-project --quit
+          timeout 45s godot --headless --editor --path /tmp/godot-clean-project --quit
           clean_status=$?
 
           cp project.godot /tmp/project-plugin-on.godot
@@ -56,18 +56,18 @@ jobs:
 
           # Test whether the native WebRTC GDExtension causes the editor abort.
           mv /tmp/tiger-extension-off/project/addons/webrtc_native/webrtc_native.gdextension /tmp/webrtc_native.gdextension.disabled
-          godot --headless --editor --path /tmp/tiger-extension-off/project --quit
+          timeout 45s godot --headless --editor --path /tmp/tiger-extension-off/project --quit
           extension_off_status=$?
 
           # Compare the Linux debug library against the release library loaded in editor mode.
           cp /tmp/tiger-release-binary/project/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so /tmp/tiger-release-binary/project/addons/webrtc_native/lib/libwebrtc_native.linux.template_debug.x86_64.so
-          godot --headless --editor --path /tmp/tiger-release-binary/project --quit
+          timeout 45s godot --headless --editor --path /tmp/tiger-release-binary/project --quit
           release_binary_status=$?
 
-          godot --headless --editor --path /tmp/tiger-plugin-off/project --quit
+          timeout 45s godot --headless --editor --path /tmp/tiger-plugin-off/project --quit
           plugin_off_status=$?
 
-          godot --headless --editor --path . --quit
+          timeout 45s godot --headless --editor --path . --quit
           plugin_on_status=$?
           set -e
 
@@ -113,7 +113,7 @@ jobs:
           rm -rf /tmp/tiger-gdb/project/.godot
           sed -i 's|enabled=PackedStringArray("res://addons/tiger_asset_audit/plugin.cfg")|enabled=PackedStringArray()|' /tmp/tiger-gdb/project/project.godot
           set +e
-          timeout 90s gdb --batch -q \\
+          timeout --signal=INT --kill-after=10s 60s gdb --batch -q \\
             -ex 'set pagination off' \\
             -ex run \\
             -ex 'thread apply all bt' \\
