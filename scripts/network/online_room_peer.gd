@@ -23,7 +23,7 @@ const ROOM_CODE_SCRIPT := preload("res://scripts/network/room_code.gd")
 @export_range(5, 120, 1) var room_ttl_seconds := 60
 
 var _socket := WebSocketPeer.new()
-var _rtc := WebRTCPeerConnection.new()
+var _rtc: WebRTCPeerConnection = WebRTCPeerConnection.create()
 var _channel: WebRTCDataChannel
 var _room_code := ""
 var _room_token := ""
@@ -127,7 +127,7 @@ func _reset_connection() -> void:
 	_socket = WebSocketPeer.new()
 	if _rtc_initialized:
 		_rtc.close()
-	_rtc = WebRTCPeerConnection.new()
+	_rtc = WebRTCPeerConnection.create()
 	_channel = null
 	_rtc_initialized = false
 	_offer_started = false
