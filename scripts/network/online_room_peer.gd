@@ -23,7 +23,10 @@ const ROOM_CODE_SCRIPT := preload("res://scripts/network/room_code.gd")
 @export_range(5, 120, 1) var room_ttl_seconds := 60
 
 var _socket := WebSocketPeer.new()
-var _rtc: WebRTCPeerConnection = WebRTCPeerConnection.create()
+var _rtc: WebRTCPeerConnection
+
+func _init() -> void:
+	_rtc = _create_native_peer_connection()
 var _channel: WebRTCDataChannel
 var _room_code := ""
 var _room_token := ""
@@ -97,6 +100,14 @@ func get_room_code() -> String:
 func is_room_host() -> bool:
 	return _role == "host"
 
+static func _create_native_peer_connection() -> WebRTCPeerConnection:
+	# The upstream extension registers a concrete ClassDB class and installs it
+	# as the default native peer implementation. Do not instantiate the abstract
+	# WebRTCPeerConnection base class with .new().
+	if not ClassDB.class_exists("WebRTCLibPeerConnection"):
+		return null
+	return ClassDB.instantiate("WebRTCLibPeerConnection") as WebRTCPeerConnection
+
 func _valid_configuration() -> bool:
 	if signaling_url.strip_edges().is_empty():
 		status_changed.emit(&"error", "Set a WSS signaling endpoint before creating or joining rooms.")
@@ -127,7 +138,9 @@ func _reset_connection() -> void:
 	_socket = WebSocketPeer.new()
 	if _rtc_initialized:
 		_rtc.close()
-	_rtc = WebRTCPeerConnection.create()
+	if _rtc != null:
+		_rtc.close()
+	_rtc = _create_native_peer_connection()
 	_channel = null
 	_rtc_initialized = false
 	_offer_started = false
@@ -185,6 +198,9 @@ func _handle_signaling_packet(bytes: PackedByteArray) -> void:
 			status_changed.emit(&"warning", "Ignored unknown signaling message: %s" % kind)
 
 func _start_webrtc() -> void:
+	if _rtc == null:
+		status_changed.emit(&"error", "Native WebRTC implementation is not loaded on this platform.")
+		return
 	if _rtc_initialized:
 		return
 	var configuration := {"iceServers": ice_servers}
