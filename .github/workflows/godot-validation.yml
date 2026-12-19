@@ -141,6 +141,9 @@ jobs:
           fi
           echo "Global script class cache generated; editor exit was $editor_status."
 
+      - name: Smoke test concrete native WebRTC peer
+        run: godot --headless --path . --script res://tests/webrtc_extension_smoke_test.gd
+
       - name: Launch main scene headlessly
         run: godot --headless --path . --quit-after 3
 
