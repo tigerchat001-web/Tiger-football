@@ -104,6 +104,10 @@ static func _create_native_peer_connection() -> WebRTCPeerConnection:
 	# The upstream extension registers a concrete ClassDB class and installs it
 	# as the default native peer implementation. Do not instantiate the abstract
 	# WebRTCPeerConnection base class with .new().
+	const extension_path := "res://addons/webrtc_native/webrtc_native.gdextension"
+	if not GDExtensionManager.is_extension_loaded(extension_path):
+		if GDExtensionManager.load_extension(extension_path) != GDExtensionManager.LOAD_STATUS_OK:
+			return null
 	if not ClassDB.class_exists("WebRTCLibPeerConnection"):
 		return null
 	return ClassDB.instantiate("WebRTCLibPeerConnection") as WebRTCPeerConnection
@@ -136,8 +140,6 @@ func _reset_connection() -> void:
 	if _socket.get_ready_state() != WebSocketPeer.STATE_CLOSED:
 		_socket.close()
 	_socket = WebSocketPeer.new()
-	if _rtc_initialized:
-		_rtc.close()
 	if _rtc != null:
 		_rtc.close()
 	_rtc = _create_native_peer_connection()
