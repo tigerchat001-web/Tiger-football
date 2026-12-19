@@ -125,7 +125,10 @@ jobs:
             --args godot --headless --editor --path /tmp/tiger-gdb/project --quit > /tmp/godot-editor-backtrace.txt 2>&1
           status=$?
           echo "gdb_exit_status=$status"
-          tail -n 360 /tmp/godot-editor-backtrace.txt
+          echo "===== GDB crash header and address mapping ====="
+          sed -n '1,220p' /tmp/godot-editor-backtrace.txt
+          echo "===== GDB thread backtrace tail ====="
+          tail -n 180 /tmp/godot-editor-backtrace.txt
           exit 0
 
       - name: Upload editor diagnostic
