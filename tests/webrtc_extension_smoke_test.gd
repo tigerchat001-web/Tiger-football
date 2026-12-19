@@ -24,8 +24,8 @@ func _initialize() -> void:
 		_fail("Native data channel implementation class is not registered.")
 		return
 
-	# The upstream extension registers its concrete peer class in ClassDB.
-	# Instantiating the abstract WebRTCPeerConnection base class is invalid.
+	# The native extension registers its concrete peer class in ClassDB.
+	# Instantiate that concrete class directly; the base class is abstract.
 	var peer := ClassDB.instantiate(NATIVE_PEER_CLASS) as WebRTCPeerConnection
 	if peer == null:
 		_fail("Could not instantiate native peer implementation: " + NATIVE_PEER_CLASS)
