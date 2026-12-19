@@ -22,12 +22,11 @@ func _initialize() -> void:
 		_fail("Native data channel implementation class is not registered.")
 		return
 
-	# Use Godot's public factory: it honors the default implementation registered
-	# by webrtc-native. Direct .new() on WebRTCPeerConnection creates the abstract
-	# base extension and triggers required-virtual-method errors (for example _close).
-	var peer: WebRTCPeerConnection = WebRTCPeerConnection.create()
+	# The upstream extension registers its concrete peer class in ClassDB.
+	# Instantiating the abstract WebRTCPeerConnection base class is invalid.
+	var peer := ClassDB.instantiate(NATIVE_PEER_CLASS) as WebRTCPeerConnection
 	if peer == null:
-		_fail("WebRTCPeerConnection.create() returned null; native default implementation is not registered.")
+		_fail("Could not instantiate native peer implementation: " + NATIVE_PEER_CLASS)
 		return
 	if peer.get_class() != NATIVE_PEER_CLASS:
 		_fail("WebRTC factory returned %s instead of %s." % [peer.get_class(), NATIVE_PEER_CLASS])
