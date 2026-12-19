@@ -101,9 +101,8 @@ func is_room_host() -> bool:
 	return _role == "host"
 
 static func _create_native_peer_connection() -> WebRTCPeerConnection:
-	# The upstream extension registers a concrete ClassDB class and installs it
-	# as the default native peer implementation. Do not instantiate the abstract
-	# WebRTCPeerConnection base class with .new().
+	# The extension registers a concrete ClassDB class. Instantiate it directly;
+	# the abstract WebRTCPeerConnection base class cannot be constructed.
 	const extension_path := "res://addons/webrtc_native/webrtc_native.gdextension"
 	if not GDExtensionManager.is_extension_loaded(extension_path):
 		if GDExtensionManager.load_extension(extension_path) != GDExtensionManager.LOAD_STATUS_OK:
