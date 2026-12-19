@@ -113,10 +113,19 @@ jobs:
           rm -rf /tmp/tiger-gdb/project/.godot
           sed -i 's|enabled=PackedStringArray("res://addons/tiger_asset_audit/plugin.cfg")|enabled=PackedStringArray()|' /tmp/tiger-gdb/project/project.godot
           set +e
-          timeout --signal=INT --kill-after=10s 60s gdb --batch -q -ex 'set pagination off' -ex run -ex 'thread apply all bt' --args godot --headless --editor --path /tmp/tiger-gdb/project --quit > /tmp/godot-editor-backtrace.txt 2>&1
+          timeout --signal=INT --kill-after=10s 60s gdb --batch -q \
+            -ex 'set pagination off' \
+            -ex 'set print thread-events off' \
+            -ex run \
+            -ex 'info symbol $pc' \
+            -ex 'x/24i $pc-48' \
+            -ex 'info sharedlibrary' \
+            -ex 'info proc mappings' \
+            -ex 'thread apply all bt full' \
+            --args godot --headless --editor --path /tmp/tiger-gdb/project --quit > /tmp/godot-editor-backtrace.txt 2>&1
           status=$?
           echo "gdb_exit_status=$status"
-          tail -n 240 /tmp/godot-editor-backtrace.txt
+          tail -n 360 /tmp/godot-editor-backtrace.txt
           exit 0
 
       - name: Upload editor diagnostic
