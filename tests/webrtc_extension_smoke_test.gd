@@ -12,8 +12,10 @@ func _initialize() -> void:
 		_fail("Native WebRTC GDExtension descriptor is missing.")
 		return
 	if not GDExtensionManager.is_extension_loaded(EXTENSION_PATH):
-		_fail("Native WebRTC GDExtension did not load: " + EXTENSION_PATH)
-		return
+		var load_status := GDExtensionManager.load_extension(EXTENSION_PATH)
+		if load_status != GDExtensionManager.LOAD_STATUS_OK:
+			_fail("Native WebRTC GDExtension failed to load (status %d)." % load_status)
+			return
 
 	if not ClassDB.class_exists(NATIVE_PEER_CLASS):
 		_fail("Native peer implementation class is not registered: " + NATIVE_PEER_CLASS)
